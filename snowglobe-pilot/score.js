@@ -1,5 +1,5 @@
 // THE SCORE — single source of truth for music AND picture.
-// Snow-globe city "Снежинск", pilot episode: empty globe -> mittens shake it -> snow settles -> first house.
+// Globetown, episode 1 (map view): empty island map -> build cursor -> two resident houses drop onto their lots.
 (function () {
   const node = typeof require !== 'undefined';
   const U = node ? require('./engine/util') : globalThis.U;
@@ -16,10 +16,10 @@
   const DURATION = T(6) + 1.9; // ~17.2s
 
   const S = {
-    intro: [0, T(2)], // the empty globe on the windowsill
-    shake: [T(2), T(3)], // mittens shake it, 4 shakes on the beats
-    settle: [T(3), T(4)], // snow drifts down
-    house: [T(4), T(5)], // the first house pops up, its window lights
+    intro: [0, T(2)], // the empty island map
+    build1: [T(2), T(3)], // the build cursor walks to the first lot
+    house1: [T(3), T(4)], // first house drops, cursor walks on
+    house2: [T(4), T(5)], // second house drops
     cta: [T(5), DURATION], // the call to action
   };
 
@@ -47,24 +47,29 @@
     { t: T(6), dur: 2, midi: m('F6') },
   ];
 
+  // the island map: 7x7 iso tiles, a road along j = 3, lots beside it
+  const lots = [[2, 2], [5, 2], [1, 2], [4, 2], [2, 4], [4, 4]];
   const ev = {
-    handsIn: T(1, 2), // mittens slide in from both sides
-    shakes: [0, 1, 2, 3].map((b) => T(2, b)), // one shake on every beat of bar 2
-    handsOut: T(3), // mittens leave, snow starts settling
-    // the residents: each house pops out of the snow on a beat, its window lights a beat later
+    // the build cursor hops one tile per beat (each hop = a music-box note)
+    cursor: [
+      { t: T(2, 0), tile: [5, 3] }, { t: T(2, 1), tile: [4, 3] }, { t: T(2, 2), tile: [3, 3] }, { t: T(2, 3), tile: [2, 2] },
+      { t: T(3, 2), tile: [4, 3] }, { t: T(3, 3), tile: [5, 2] },
+      { t: T(4, 2), tile: [4, 4] }, { t: T(4, 3), tile: [2, 4] },
+    ],
+    cursorOut: T(5),
+    // the residents: each house drops onto its lot on a downbeat, its window lights a beat later
     houses: [
-      { name: '@__.kismat__', t: T(4), light: T(4, 1), dx: -112 },
-      { name: '@cristian___xa', t: T(4, 2), light: T(4, 3), dx: 112 },
+      { name: '@__.kismat__', t: T(3), light: T(3, 1), lot: [2, 2] },
+      { name: '@cristian___xa', t: T(4), light: T(4, 1), lot: [5, 2] },
     ],
     cap1: T(5), // "Каждый подписчик = новый дом"
     cap2: T(5, 2), // "Следующий дом — твой?"
     end: T(6),
   };
-  // the snow falls as a descending music-box glissando: one note per 8th in bar 3
-  const settleNotes = ['C7', 'A6', 'F6', 'E6', 'D6', 'C6', 'A5', 'G5'].map((n, i) => ({ t: T(3) + i * BEAT / 2, midi: m(n) }));
+  const cursorNotes = ['C6', 'D6', 'E6', 'G6', 'E6', 'A6', 'F6', 'G6'].map((n, i) => ({ t: ev.cursor[i].t, midi: m(n) }));
 
   const markers = {
-    shake: { t: ev.shakes[0], sync: 'av' },
+    cursor: { t: ev.cursor[0].t, sync: 'av' },
     house1: { t: ev.houses[0].t, sync: 'av' },
     light1: { t: ev.houses[0].light, sync: 'av' },
     house2: { t: ev.houses[1].t, sync: 'av' },
@@ -74,6 +79,6 @@
     end: ev.end,
   };
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, musicbox, settleNotes, ev, markers };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, musicbox, cursorNotes, lots, ev, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();

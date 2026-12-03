@@ -28,29 +28,20 @@ bass.addMono(I.pizz(m('F2')), ev.end, 0.5);
 
 // ---------- music box lullaby ----------
 for (const n of sc.musicbox) { const mb = I.musicBox(n.midi); keys.addMono(mb, n.t, 0.2); verb.addMono(mb, n.t, 0.2); dly.addMono(mb, n.t, 0.07); }
-// snow settling = falling glissando
-sc.settleNotes.forEach((n, i) => { const mb = I.musicBox(n.midi, { decay: 1.2 }); keys.addMono(mb, n.t, 0.16, (i % 2 ? 0.35 : -0.35)); verb.addMono(mb, n.t, 0.25); });
-
-// ---------- sleigh-bell jingle on every shake ----------
-function jingle(t, k) {
-  const r = U.mulberry32(100 + k);
-  perc.addMono(I.shaker(1, 20 + k), t, 0.5, 0);
-  for (let j = 0; j < 7; j++) {
-    const b = I.bell(2600 + r() * 1800, 0.06 + r() * 0.05, 1.6, 1.41);
-    perc.addMono(b, t + j * 0.012 + r() * 0.01, 0.09, r() * 1.2 - 0.6);
-  }
-  verb.addMono(I.shaker(1, 30 + k), t, 0.15);
+// the build cursor: every hop is a music-box note + a soft tick
+for (const n of sc.cursorNotes) {
+  const mb = I.musicBox(n.midi, { decay: 1.0 }); keys.addMono(mb, n.t, 0.2); verb.addMono(mb, n.t, 0.15);
+  fx.addMono(I.woodTick(1.6), n.t, 0.25);
 }
-ev.shakes.forEach((t, k) => jingle(t, k));
-fx.addMono(I.noiseSweep(BEAT * 2, 600, 3500, { q: 0.8, pink: true }), ev.handsIn, 0.12); // mittens swoosh in
-fx.addMono(I.noiseSweep(BEAT, 3000, 500, { q: 0.8, pink: true }), ev.handsOut, 0.1); // and out
-// soft brushed shaker groove after the house appears
-clock.eachStep(4, 6, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 
-// ---------- the houses: pop + warm bell, then the window chime (one per resident) ----------
+// soft brushed shaker groove after the house appears
+clock.eachStep(3, 6, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
+
+// ---------- the houses: whoosh down, land (thud + pop + bell), then the window chime ----------
 ev.houses.forEach((h, i) => {
-  fx.addMono(I.pop(1300 + i * 300), h.t, 0.6, i ? 0.25 : -0.25);
-  fx.addMono(I.thud(140, 0.1), h.t, 0.5);
+  fx.addMono(I.noiseSweep(0.3, 4000, 700, { q: 1, pink: true }), h.t - 0.32, 0.12);
+  fx.addMono(I.thud(120, 0.12), h.t, 0.7);
+  fx.addMono(I.pop(1300 + i * 300), h.t, 0.5, i ? 0.25 : -0.25);
   const b = I.bell(m2f(m(i ? 'A5' : 'F5')), 0.5, 2, 2); fx.addMono(b, h.t, 0.2); verb.addMono(b, h.t, 0.2);
   const tg = I.ting(m(i ? 'E7' : 'C7')); fx.addMono(tg, h.light, 0.35, i ? 0.25 : -0.25); verb.addMono(tg, h.light, 0.3);
 });
