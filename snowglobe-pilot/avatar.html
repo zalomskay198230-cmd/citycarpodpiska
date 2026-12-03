@@ -1,0 +1,120 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#111}</style></head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script>globalThis.SCORE = { FORMAT: '1:1', DURATION: 1, FPS: 30 };</script>
+<script src="engine/util.js"></script>
+<script src="engine/music.js"></script>
+<script src="engine/video/gfx.js"></script>
+<script src="engine/video/chars.js"></script>
+<script src="engine/video/ui.js"></script>
+<script src="engine/video/shots.js"></script>
+<script src="engine/subs.js"></script>
+<script src="engine/data/geo.js"></script>
+<script src="engine/video/data.js"></script>
+<script src="engine/video/boot.js"></script>
+<script>
+(function () {
+  const U = globalThis.U, G = globalThis.G, Studio = globalThis.Studio;
+  const W = G.W, H = G.H, cx = 540, cy = 490, R = 330;
+  const floorY = (x) => cy + R * 0.5 - 30 * (1 - Math.pow((x - cx) / (R * 0.95), 2));
+
+  function bg(ctx) {
+    const g = ctx.createRadialGradient(cx, cy, 80, cx, cy, 800);
+    g.addColorStop(0, '#2E3A78'); g.addColorStop(1, '#141633');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) { // snow outside the globe
+      const x = U.hash(i, 1) * W, y = U.hash(i, 2) * H, r = 2 + U.hash(i, 3) * 4;
+      if (Math.hypot(x - cx, y - cy) < R + 20) continue;
+      ctx.fillStyle = `rgba(255,255,255,${0.35 + U.hash(i, 4) * 0.5})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function tree(ctx, x, y, s, seed) {
+    G.rrect(ctx, x - 7 * s, y - 14 * s, 14 * s, 18 * s, 3, { fill: '#6B4A33', lw: 3, seed });
+    for (let k = 0; k < 3; k++) {
+      const yy = y - 14 * s - k * 28 * s, w = (52 - k * 12) * s;
+      G.poly(ctx, [[x - w, yy], [x + w, yy], [x, yy - 46 * s]], { fill: '#2F7A5A', lw: 4, seed: seed + k });
+      G.poly(ctx, [[x - w * 0.5, yy - 23 * s], [x + w * 0.5, yy - 23 * s], [x, yy - 46 * s]], { fill: '#F7FBFF', lw: 0, seed: seed + 9 + k });
+    }
+  }
+
+  function house(ctx, x, y) {
+    // warm glow on the snow
+    const gl = ctx.createRadialGradient(x, y - 60, 10, x, y - 60, 260);
+    gl.addColorStop(0, 'rgba(255,196,110,0.55)'); gl.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = gl; ctx.fillRect(x - 300, y - 320, 600, 600);
+    const w = 190, h = 140;
+    // chimney + smoke
+    G.rrect(ctx, x + 40, y - h - 95, 30, 60, 4, { fill: '#9C4A3A', lw: 4, seed: 21 });
+    for (let k = 0; k < 3; k++) G.ellipse(ctx, x + 60 + k * 18, y - h - 120 - k * 34, 16 + k * 5, 13 + k * 4, { fill: 'rgba(240,240,250,0.85)', lw: 3, seed: 30 + k });
+    // walls
+    G.rrect(ctx, x - w / 2, y - h, w, h, 6, { fill: '#D9744F', lw: 5, seed: 11, hatch: { color: 'rgba(0,0,0,0.12)', gap: 10 } });
+    // roof with snow cap
+    G.poly(ctx, [[x - w / 2 - 30, y - h + 6], [x + w / 2 + 30, y - h + 6], [x, y - h - 110]], { fill: '#5B3A5E', lw: 5, seed: 12 });
+    G.poly(ctx, [[x - w / 2 - 34, y - h + 4], [x - w / 2 - 6, y - h - 22], [x, y - h - 114], [x + w / 2 + 6, y - h - 22], [x + w / 2 + 34, y - h + 4], [x + w / 2 + 4, y - h - 8], [x, y - h - 88], [x - w / 2 - 4, y - h - 8]], { fill: '#FFFFFF', lw: 4, seed: 13 });
+    // door
+    G.rrect(ctx, x - 62, y - 82, 44, 82, 14, { fill: '#6B4A33', lw: 4, seed: 14 });
+    G.ellipse(ctx, x - 28, y - 40, 4, 4, { fill: '#F2B84B', lw: 0, seed: 15 });
+    // lit window
+    const wg = ctx.createRadialGradient(x + 38, y - 72, 4, x + 38, y - 72, 90);
+    wg.addColorStop(0, 'rgba(255,220,140,0.9)'); wg.addColorStop(1, 'rgba(255,220,140,0)');
+    ctx.fillStyle = wg; ctx.fillRect(x - 60, y - 170, 200, 200);
+    G.rrect(ctx, x + 10, y - 100, 56, 56, 6, { fill: '#FFD36E', lw: 5, seed: 16 });
+    G.line(ctx, [[x + 38, y - 100], [x + 38, y - 44]], { color: '#5B3A2E', lw: 4, seed: 17 });
+    G.line(ctx, [[x + 10, y - 72], [x + 66, y - 72]], { color: '#5B3A2E', lw: 4, seed: 18 });
+  }
+
+  function globe(ctx) {
+    // shadow
+    G.ellipse(ctx, cx, 905, 300, 28, { fill: 'rgba(0,0,0,0.35)', lw: 0, seed: 1 });
+    // base
+    G.poly(ctx, [[cx - 235, cy + R * 0.86], [cx + 235, cy + R * 0.86], [cx + 280, 900], [cx - 280, 900]], { fill: '#B8432F', lw: 6, seed: 2, hatch: { color: 'rgba(0,0,0,0.15)', gap: 11 } });
+    G.rrect(ctx, cx - 250, cy + R * 0.82, 500, 30, 10, { fill: '#E3B04B', lw: 5, seed: 3 });
+    G.text(ctx, 'GLOBETOWN', cx, 878, { size: 62, fam: 'Bungee', weight: 400, color: '#FFE7A8', align: 'center', stroke: '#5E1F16', strokeW: 9 });
+    // glass interior
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    const g = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+    g.addColorStop(0, '#3D5BA8'); g.addColorStop(1, '#9CC3E8');
+    ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    // moon
+    G.ellipse(ctx, cx - 165, cy - 175, 38, 38, { fill: '#FFF4D6', lw: 4, seed: 5 });
+    G.ellipse(ctx, cx - 150, cy - 185, 30, 30, { fill: '#4A66B0', lw: 0, seed: 6 });
+    // distant hills
+    G.poly(ctx, [[cx - R, cy + 80], [cx - 150, cy + 30], [cx + 20, cy + 90], [cx + 200, cy + 20], [cx + R, cy + 70], [cx + R, cy + R], [cx - R, cy + R]], { fill: '#C9DDF2', lw: 4, seed: 7 });
+    // snow mound
+    const pts = [];
+    for (let i = 0; i <= 30; i++) { const x = cx - R + (2 * R * i) / 30; pts.push([x, floorY(x)]); }
+    pts.push([cx + R, cy + R], [cx - R, cy + R]);
+    G.shape(ctx, pts, { fill: '#F7FBFF', lw: 5, seed: 8 });
+    tree(ctx, cx - 190, floorY(cx - 190) + 6, 1.1, 40);
+    tree(ctx, cx + 200, floorY(cx + 200) + 6, 0.9, 50);
+    house(ctx, cx + 5, floorY(cx) + 18);
+    // snowflakes inside
+    for (let i = 0; i < 70; i++) {
+      const a = U.hash(i, 11) * Math.PI * 2, d = Math.sqrt(U.hash(i, 12)) * R * 0.95;
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      if (y > floorY(x) - 4) continue;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(x, y, 3 + U.hash(i, 13) * 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // glass highlight + rim
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, R - 40, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, R - 40, Math.PI * 1.5, Math.PI * 1.56); ctx.stroke();
+    ctx.restore();
+    G.ellipse(ctx, cx, cy, R, R, { fill: null, stroke: '#2A2320', lw: 7, seed: 9 });
+  }
+
+  Studio.film({
+    draw(ctx) { bg(ctx); globe(ctx); },
+    post: { paper: 0.25, vignette: 0.25, grain: 0.04 },
+    fadeOut: 0,
+  });
+})();
+</script>
+</body></html>
