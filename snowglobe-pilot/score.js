@@ -69,7 +69,7 @@
   const cursorNotes = ['C6', 'D6', 'E6', 'G6', 'E6', 'A6', 'F6', 'G6'].map((n, i) => ({ t: ev.cursor[i].t, midi: m(n) }));
 
   const markers = {
-    cursor: { t: ev.cursor[0].t, sync: 'av' },
+    cursor: ev.cursor[0].t, // a name only: the cursor glides in, there is no single hit
     house1: { t: ev.houses[0].t, sync: 'av' },
     light1: { t: ev.houses[0].light, sync: 'av' },
     house2: { t: ev.houses[1].t, sync: 'av' },

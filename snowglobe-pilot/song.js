@@ -43,7 +43,7 @@ ev.houses.forEach((h, i) => {
   fx.addMono(I.thud(120, 0.12), h.t, 0.7);
   fx.addMono(I.pop(1300 + i * 300), h.t, 0.5, i ? 0.25 : -0.25);
   const b = I.bell(m2f(m(i ? 'A5' : 'F5')), 0.5, 2, 2); fx.addMono(b, h.t, 0.2); verb.addMono(b, h.t, 0.2);
-  const tg = I.ting(m(i ? 'E7' : 'C7')); fx.addMono(tg, h.light, 0.35, i ? 0.25 : -0.25); verb.addMono(tg, h.light, 0.3);
+  const tg = I.ting(m(i ? 'E7' : 'C7'), { gap: 0.02 }); fx.addMono(tg, h.light, 0.35, i ? 0.25 : -0.25); fx.addMono(I.tvClick(), h.light, 0.6); // light switch click verb.addMono(tg, h.light, 0.3);
 });
 
 // ---------- caption stamps ----------

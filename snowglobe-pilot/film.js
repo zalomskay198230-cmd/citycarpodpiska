@@ -155,7 +155,7 @@
   // ---------- build cursor ----------
   function cursor(ctx, t) {
     const C = ev.cursor;
-    if (t < C[0].t - 0.3 || t > ev.cursorOut + 0.3) return;
+    if (t < C[0].t || t > ev.cursorOut + 0.3) return;
     let idx = -1;
     for (let i = 0; i < C.length; i++) if (t >= C[i].t) idx = i;
     const cur = idx < 0 ? C[0] : C[idx];
@@ -163,7 +163,7 @@
     const u = idx < 0 ? 1 : ease.outCubic(clamp((t - cur.t) / 0.15));
     const [x0, y0] = iso(...prev.tile), [x1, y1] = iso(...cur.tile);
     const x = lerp(x0, x1, u), y = lerp(y0, y1, u);
-    const fade = clamp((t - (C[0].t - 0.3)) / 0.3) * (1 - clamp((t - ev.cursorOut) / 0.3));
+    const fade = 1 - clamp((t - ev.cursorOut) / 0.3);
     const pop = idx >= 0 ? 1 + 0.15 * Math.exp(-(t - cur.t) * 12) : 1;
     ctx.save(); ctx.globalAlpha = fade;
     ctx.save(); ctx.translate(x, y); ctx.scale(pop, pop);
