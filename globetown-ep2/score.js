@@ -55,10 +55,10 @@
     houses: [
       { name: '@__.kismat__', t: -1, light: -1, lot: [2, 2], style: 'cottage', existing: true },
       { name: '@dasha38636', t: H8(2, 2), light: H8(2, 3), lot: [6, 2], style: 'igloo' }, // asked for an igloo
-      { name: '@aylinka6752', t: H8(3, 0), light: H8(3, 1), lot: [2, 4], style: 'pink' }, // asked for a pink house
-      { name: '@manasbekova_ayzirek', t: H8(3, 2), light: H8(3, 3), lot: [0, 4], style: 'pink2' }, // asked for a pink house
-      { name: '@divi_homestay', t: H8(4, 0), light: H8(4, 1), lot: [4, 4], style: 'yellow' },
-      { name: '@claudia_vazquez1333', t: H8(4, 2), light: H8(4, 3), lot: [4, 2], style: 'mint' },
+      { name: '@aylinka6752', t: H8(3, 0), light: H8(3, 1), lot: [2, 4], style: 'gingerbread' }, // asked for a pink house
+      { name: '@manasbekova_ayzirek', t: H8(3, 2), light: H8(3, 3), lot: [0, 4], style: 'mushroom' }, // asked for a pink house
+      { name: '@divi_homestay', t: H8(4, 0), light: H8(4, 1), lot: [4, 4], style: 'aframe' },
+      { name: '@claudia_vazquez1333', t: H8(4, 2), light: H8(4, 3), lot: [4, 2], style: 'modern' },
     ],
     // the build cursor hops to the next lot an 8th after each window lights (each hop = a music-box note)
     cursor: [

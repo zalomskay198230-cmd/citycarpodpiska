@@ -169,6 +169,139 @@
     ctx.restore();
     if (gpts) garland(ctx, gpts, 760 + k * 20, 3, 12);
   }
+  // ---------- houses: every resident gets their own architecture ----------
+  // P(u, v, z): a point in the lot's own iso space (u along i, v along j, tile = -0.5..0.5), z = height in px
+  const FS = 1.28; // houses fill more of their lot
+  const P = (u, v, z = 0) => [(u - v) * TW * FS, (u + v) * TH * FS - z];
+  const quad = (a, b, c, d) => [a, b, c, d];
+  const LIT = '#FFD36E', DARK = '#3A3550', INK = '#2A2320';
+  function win(ctx, pts, lit, seed, cross = true) {
+    if (lit) { const [cx, cy] = pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]); const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34); g.addColorStop(0, 'rgba(255,210,120,0.5)'); g.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 34, cy - 34, 68, 68); }
+    G.poly(ctx, pts, { fill: lit ? LIT : DARK, lw: 3, seed });
+    if (cross && pts.length === 4) {
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      G.line(ctx, [mid(pts[0], pts[1]), mid(pts[2], pts[3])], { color: '#5B3A2E', lw: 2.5, seed: seed + 1 });
+      G.line(ctx, [mid(pts[1], pts[2]), mid(pts[3], pts[0])], { color: '#5B3A2E', lw: 2.5, seed: seed + 2 });
+    }
+  }
+  const lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+  function cyl(ctx, cx, cy, r, h, fill, seed) {
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(cx - r, cy - h); ctx.lineTo(cx - r, cy); ctx.ellipse(cx, cy, r, r * 0.5, 0, Math.PI, 0, true); ctx.lineTo(cx + r, cy - h); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy - h, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fillStyle = G.tint(fill, 0.25); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function icing(ctx, pts, seed) { // white gingerbread trim with little scallops
+    G.line(ctx, pts, { color: '#FFFFFF', lw: 7, seed });
+    for (let s2 = 0; s2 < pts.length - 1; s2++) for (let q = 1; q < 5; q++) { const [px, py] = lerpP(pts[s2], pts[s2 + 1], q / 5); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(px, py + 5, 4, 0, Math.PI); ctx.fill(); }
+  }
+
+  const DESIGNS = {
+    // cosy cottage: gable roof, shutters, attic window, chimney
+    cottage(ctx, t, k, lit) {
+      const U0 = -0.34, U1 = 0.34, V0 = -0.28, V1 = 0.28, h = 50, rh = 48, e = 0.07;
+      G.poly(ctx, quad(P(U0, V1, 0), P(U1, V1, 0), P(U1, V1, h), P(U0, V1, h)), { fill: '#C9643F', lw: 4, seed: 2000 + k, hatch: { color: 'rgba(0,0,0,0.12)', gap: 8 } });
+      G.poly(ctx, quad(P(U1, V1, 0), P(U1, V0, 0), P(U1, V0, h), P(U1, V1, h)), { fill: '#E08359', lw: 4, seed: 2001 + k });
+      G.poly(ctx, quad(P(-0.1, V1, 0), P(0.06, V1, 0), P(0.06, V1, 32), P(-0.1, V1, 32)), { fill: '#6B4A33', lw: 3, seed: 2002 + k });
+      win(ctx, quad(P(0.14, V1, 14), P(0.27, V1, 14), P(0.27, V1, 34), P(0.14, V1, 34)), lit, 2003 + k);
+      for (const [a, b] of [[0.18, 0.04], [-0.04, -0.18]]) {
+        win(ctx, quad(P(U1, a, 14), P(U1, b, 14), P(U1, b, 34), P(U1, a, 34)), lit, 2010 + k);
+        G.poly(ctx, quad(P(U1, a + 0.05, 12), P(U1, a, 12), P(U1, a, 36), P(U1, a + 0.05, 36)), { fill: '#2F7A5A', lw: 2, seed: 2015 + k });
+        G.poly(ctx, quad(P(U1, b, 12), P(U1, b - 0.05, 12), P(U1, b - 0.05, 36), P(U1, b, 36)), { fill: '#2F7A5A', lw: 2, seed: 2016 + k });
+      }
+      G.poly(ctx, quad(P(U0 - e, V0 - e, h), P(U1 + e, V0 - e, h), P(U1 + e, 0, h + rh), P(U0 - e, 0, h + rh)), { fill: '#3E2846', lw: 4, seed: 2020 + k });
+      G.rrect(ctx, P(-0.16, -0.12, 0)[0] - 7, P(-0.16, -0.12, h + rh + 14)[1], 15, 34, 2, { fill: '#9C4A3A', lw: 3, seed: 2021 + k });
+      G.poly(ctx, [P(U1, V1, h), P(U1, V0, h), P(U1, 0, h + rh)], { fill: '#E08359', lw: 4, seed: 2022 + k });
+      const [gx, gy] = P(U1, 0, h + rh * 0.38); win(ctx, [[gx - 7, gy - 7], [gx + 7, gy - 7], [gx + 7, gy + 7], [gx - 7, gy + 7]], lit, 2023 + k, false);
+      G.poly(ctx, quad(P(U0 - e, V1 + e, h - 4), P(U1 + e, V1 + e, h - 4), P(U1 + e, 0, h + rh), P(U0 - e, 0, h + rh)), { fill: '#5B3A5E', lw: 4, seed: 2024 + k, hatch: { color: 'rgba(0,0,0,0.15)', gap: 9, angle: 0.3 } });
+      G.poly(ctx, quad(lerpP(P(U0 - e, V1 + e, h - 4), P(U0 - e, 0, h + rh), 0.5), lerpP(P(U1 + e, V1 + e, h - 4), P(U1 + e, 0, h + rh), 0.5), P(U1 + e, 0, h + rh), P(U0 - e, 0, h + rh)), { fill: '#FFFFFF', lw: 3, seed: 2025 + k });
+      return { garland: [P(U0 - e, V1 + e, h - 2), P(U1 + e, V1 + e, h - 2), P(U1 + e, 0, h + rh)], smoke: P(-0.16, -0.12, h + rh + 14), sag: 7 };
+    },
+    // pink two-storey gingerbread house with white icing and a pointed turret
+    gingerbread(ctx, t, k, lit) {
+      const U0 = -0.3, U1 = 0.3, V0 = -0.3, V1 = 0.3, h = 88, rh = 52, e = 0.06;
+      G.poly(ctx, quad(P(U0, V1, 0), P(U1, V1, 0), P(U1, V1, h), P(U0, V1, h)), { fill: '#D9789E', lw: 4, seed: 2100 + k });
+      G.poly(ctx, quad(P(U1, V1, 0), P(U1, V0, 0), P(U1, V0, h), P(U1, V1, h)), { fill: '#F2A2C2', lw: 4, seed: 2101 + k });
+      icing(ctx, [P(U0, V1, 44), P(U1, V1, 44), P(U1, V0, 44)], 2102 + k);
+      G.poly(ctx, quad(P(-0.2, V1, 0), P(-0.06, V1, 0), P(-0.06, V1, 34), P(-0.2, V1, 34)), { fill: '#FFFFFF', lw: 3, seed: 2103 + k });
+      win(ctx, quad(P(0.02, V1, 12), P(0.16, V1, 12), P(0.16, V1, 32), P(0.02, V1, 32)), lit, 2104 + k);
+      for (const [a, b] of [[-0.22, -0.08], [0.04, 0.18]]) win(ctx, quad(P(a, V1, 54), P(b, V1, 54), P(b, V1, 76), P(a, V1, 76)), lit, 2105 + k);
+      for (const z of [12, 54]) for (const [a, b] of [[0.2, 0.06], [-0.04, -0.18]]) win(ctx, quad(P(U1, a, z), P(U1, b, z), P(U1, b, z + 22), P(U1, a, z + 22)), lit, 2110 + k + z);
+      // roof: ridge along v, the gable faces front-left
+      G.poly(ctx, quad(P(U0 - e, V0 - e, h), P(U0 - e, V1 + e, h), P(0, V1 + e, h + rh), P(0, V0 - e, h + rh)), { fill: '#6E3A5E', lw: 4, seed: 2120 + k });
+      G.poly(ctx, [P(U0, V1, h), P(U1, V1, h), P(0, V1, h + rh)], { fill: '#D9789E', lw: 4, seed: 2121 + k });
+      const [gx, gy] = P(0, V1, h + rh * 0.38); ctx.save(); ctx.beginPath(); ctx.arc(gx, gy, 9, 0, Math.PI * 2); ctx.fillStyle = lit ? LIT : DARK; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+      G.poly(ctx, quad(P(U1 + e, V0 - e, h), P(U1 + e, V1 + e, h), P(0, V1 + e, h + rh), P(0, V0 - e, h + rh)), { fill: '#8E4A78', lw: 4, seed: 2122 + k, hatch: { color: 'rgba(255,255,255,0.18)', gap: 10, angle: 0.5 } });
+      icing(ctx, [P(U0 - e, V1 + e, h), P(0, V1 + e, h + rh), P(U1 + e, V1 + e, h)], 2123 + k);
+      // turret on the front corner
+      const [tx, ty] = P(U1, V0 + 0.06, 0);
+      cyl(ctx, tx, ty, 17, 104, '#F7B8D3', 2124 + k);
+      win(ctx, [[tx - 5, ty - 84], [tx + 5, ty - 84], [tx + 5, ty - 64], [tx - 5, ty - 64]], lit, 2125 + k, false);
+      win(ctx, [[tx - 5, ty - 46], [tx + 5, ty - 46], [tx + 5, ty - 26], [tx - 5, ty - 26]], lit, 2126 + k, false);
+      G.poly(ctx, [[tx - 23, ty - 102], [tx + 23, ty - 102], [tx, ty - 158]], { fill: '#7A3E78', lw: 4, seed: 2127 + k });
+      G.poly(ctx, [[tx - 12, ty - 130], [tx + 12, ty - 130], [tx, ty - 158]], { fill: '#FFFFFF', lw: 3, seed: 2128 + k });
+      return { garland: [P(U0 - e, V1 + e, h + 2), P(0, V1 + e, h + rh + 2), P(U1 + e, V1 + e, h + 2)], extra: [[tx - 23, ty - 102], [tx + 23, ty - 102]], sag: 5, top: 158 };
+    },
+    // fairy-tale mushroom house: round pink walls, a big polka-dot cap
+    mushroom(ctx, t, k, lit) {
+      const [cx, cy] = P(0, 0, 0), r = 34, h = 50;
+      cyl(ctx, cx, cy, r, h, '#FBD3E4', 2200 + k);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx - 8, cy + 8, 11, 17, 0, Math.PI, 0); ctx.lineTo(cx + 3, cy + 12); ctx.lineTo(cx - 19, cy + 12); ctx.closePath(); ctx.fillStyle = '#8E5A3A'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+      for (const [dx, dy] of [[20, -26], [-26, -30]]) { ctx.save(); ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 8, 0, Math.PI * 2); ctx.fillStyle = lit ? LIT : DARK; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+      // the cap
+      const capY = cy - h + 4;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, capY, 58, 54, 0, Math.PI, 0); ctx.ellipse(cx, capY, 58, 16, 0, 0, Math.PI); ctx.closePath();
+      ctx.fillStyle = '#D94F8C'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.clip();
+      for (const [dx, dy, rr] of [[-30, -18, 9], [6, -36, 11], [30, -12, 8], [-8, -8, 7], [22, -40, 6], [-36, -38, 6]]) { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx + dx, capY + dy, rr, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(cx, capY - 46, 30, 10, 0, 0, Math.PI * 2); ctx.fill(); // snow on top
+      ctx.restore();
+      // flowers at the foot
+      [[-40, 10, '#FF5A5A'], [-30, 18, '#FFD36E'], [34, 12, '#6FB6FF'], [24, 20, '#FF8AD8']].forEach(([dx, dy, c], i) => G.ellipse(ctx, cx + dx, cy + dy, 5, 5, { fill: c, lw: 2, seed: 2210 + i }));
+      const rim = Array.from({ length: 9 }, (_, q) => { const an = (q / 8) * Math.PI; return [cx + Math.cos(an) * 56, capY + Math.sin(an) * 15]; });
+      return { garland: rim, sag: 2, top: 110 };
+    },
+    // wooden A-frame chalet with a huge triangular window and a deck
+    aframe(ctx, t, k, lit) {
+      const U0 = -0.32, U1 = 0.3, V0 = -0.32, V1 = 0.32, H2 = 96;
+      G.poly(ctx, quad(P(U1, V1, 0), P(U1 + 0.16, V1, 0), P(U1 + 0.16, V0, 0), P(U1, V0, 0)), { fill: '#C9935F', lw: 3, seed: 2300 + k, hatch: { color: 'rgba(80,40,10,0.3)', gap: 7, angle: 0.45 } });
+      G.poly(ctx, quad(P(U0, V0, 0), P(U1, V0, 0), P(U1, 0, H2), P(U0, 0, H2)), { fill: '#4A2E22', lw: 4, seed: 2301 + k });
+      G.rrect(ctx, P(-0.12, -0.12, 0)[0] - 6, P(-0.12, -0.12, H2 - 6)[1], 12, 30, 2, { fill: '#555', lw: 3, seed: 2302 + k });
+      const g0 = P(U1, V1, 0), g1 = P(U1, V0, 0), g2 = P(U1, 0, H2);
+      G.poly(ctx, [g0, g1, g2], { fill: '#B97A4A', lw: 4, seed: 2303 + k, hatch: { color: 'rgba(80,40,10,0.3)', gap: 8, angle: 1.57 } });
+      const c = [(g0[0] + g1[0] + g2[0]) / 3, (g0[1] + g1[1] + g2[1]) / 3];
+      const wtri = [g0, g1, g2].map((p) => lerpP(c, p, 0.62));
+      win(ctx, wtri, lit, 2304 + k, false);
+      G.line(ctx, [lerpP(wtri[0], wtri[1], 0.5), wtri[2]], { color: '#5B3A2E', lw: 3, seed: 2305 + k });
+      G.line(ctx, [lerpP(wtri[0], wtri[2], 0.5), lerpP(wtri[1], wtri[2], 0.5)], { color: '#5B3A2E', lw: 3, seed: 2306 + k });
+      G.poly(ctx, quad(P(U0, V1 + 0.02, 0), P(U1 + 0.02, V1 + 0.02, 0), P(U1 + 0.02, 0, H2 + 4), P(U0, 0, H2 + 4)), { fill: '#6B4430', lw: 4, seed: 2307 + k, hatch: { color: 'rgba(0,0,0,0.2)', gap: 8, angle: 0.2 } });
+      G.poly(ctx, quad(lerpP(P(U0, V1 + 0.02, 0), P(U0, 0, H2 + 4), 0.45), lerpP(P(U1 + 0.02, V1 + 0.02, 0), P(U1 + 0.02, 0, H2 + 4), 0.45), P(U1 + 0.02, 0, H2 + 4), P(U0, 0, H2 + 4)), { fill: '#FFFFFF', lw: 3, seed: 2308 + k });
+      return { garland: [P(U1 + 0.02, V1 + 0.02, 6), P(U1 + 0.02, 0, H2 + 4), P(U1 + 0.02, V0 - 0.02, 6)], smoke: P(-0.12, -0.12, H2 - 6), sag: 4, top: 125 };
+    },
+    // modern two-storey house: flat snowy roofs, panoramic windows, roof terrace
+    modern(ctx, t, k, lit) {
+      const U0 = -0.32, U1 = 0.32, V0 = -0.3, V1 = 0.3, h1 = 46, h2 = 92, US = 0.08;
+      G.poly(ctx, quad(P(U0, V1, 0), P(U1, V1, 0), P(U1, V1, h1), P(U0, V1, h1)), { fill: '#4E9E7C', lw: 4, seed: 2400 + k });
+      G.poly(ctx, quad(P(U1, V1, 0), P(U1, V0, 0), P(U1, V0, h1), P(U1, V1, h1)), { fill: '#73C29C', lw: 4, seed: 2401 + k });
+      G.poly(ctx, quad(P(-0.28, V1, 0), P(-0.16, V1, 0), P(-0.16, V1, 34), P(-0.28, V1, 34)), { fill: '#2A2320', lw: 3, seed: 2402 + k });
+      win(ctx, quad(P(-0.1, V1, 10), P(0.26, V1, 10), P(0.26, V1, 36), P(-0.1, V1, 36)), lit, 2403 + k);
+      win(ctx, quad(P(U1, 0.24, 10), P(U1, -0.24, 10), P(U1, -0.24, 36), P(U1, 0.24, 36)), lit, 2404 + k);
+      G.poly(ctx, quad(P(U0, V0, h1), P(U1, V0, h1), P(U1, V1, h1), P(U0, V1, h1)), { fill: '#F4FAFF', lw: 4, seed: 2405 + k });
+      // upper storey, set back, white
+      G.poly(ctx, quad(P(U0, V1, h1), P(US, V1, h1), P(US, V1, h2), P(U0, V1, h2)), { fill: '#E9EEF3', lw: 4, seed: 2406 + k });
+      G.poly(ctx, quad(P(US, V1, h1), P(US, V0, h1), P(US, V0, h2), P(US, V1, h2)), { fill: '#FFFFFF', lw: 4, seed: 2407 + k });
+      win(ctx, quad(P(-0.28, V1, 54), P(0.04, V1, 54), P(0.04, V1, 84), P(-0.28, V1, 84)), lit, 2408 + k);
+      win(ctx, quad(P(US, 0.22, 54), P(US, -0.22, 54), P(US, -0.22, 84), P(US, 0.22, 84)), lit, 2409 + k);
+      G.poly(ctx, quad(P(U0, V0, h2), P(US, V0, h2), P(US, V1, h2), P(U0, V1, h2)), { fill: '#F4FAFF', lw: 4, seed: 2410 + k });
+      // glass railing on the terrace
+      ctx.save(); ctx.globalAlpha = 0.45;
+      G.poly(ctx, quad(P(U1, V1, h1), P(U1, V0, h1), P(U1, V0, h1 + 16), P(U1, V1, h1 + 16)), { fill: '#BFE3FF', lw: 2, seed: 2411 + k });
+      ctx.restore();
+      return { garland: [P(U0, V1, h2), P(US, V1, h2), P(US, V0, h2)], extra: [P(US, V1, h1 + 16), P(U1, V1, h1 + 16), P(U1, V0, h1 + 16)], sag: 5, top: 110 };
+    },
+  };
+  const TAGH = { igloo: 100, cottage: 150, gingerbread: 165, mushroom: 152, aframe: 132, modern: 138 };
+
   function house(ctx, t, hs, k) {
     const [x, y0] = iso(hs.lot[0], hs.lot[1]);
     if (t < hs.t - FALL) return;
@@ -177,35 +310,26 @@
     const a = t - hs.t;
     const sq = a >= 0 ? Math.exp(-a * 9) * Math.cos(a * 30) : 0; // ...and squashes on the downbeat
     const sx = 1 + 0.18 * sq, sy = 1 - 0.22 * sq;
-    G.ellipse(ctx, x, y0 + 4, TW * 0.55 * (0.4 + 0.6 * u), TH * 0.55 * (0.4 + 0.6 * u), { fill: 'rgba(30,40,80,0.25)', lw: 0, seed: 600 + k });
+    G.ellipse(ctx, x, y0 + 4, TW * 0.6 * (0.4 + 0.6 * u), TH * 0.6 * (0.4 + 0.6 * u), { fill: 'rgba(30,40,80,0.25)', lw: 0, seed: 600 + k });
     const lit = t >= hs.light;
-    const P = PALETTES[hs.style] || PALETTES.cottage;
     if (lit) {
       const f = 1 + 0.7 * Math.exp(-(t - hs.light) * 4);
       const gl = ctx.createRadialGradient(x, y0 - 20, 5, x, y0 - 20, 150 * f);
-      gl.addColorStop(0, 'rgba(255,196,110,0.55)'); gl.addColorStop(1, 'rgba(255,196,110,0)');
+      gl.addColorStop(0, 'rgba(255,196,110,0.5)'); gl.addColorStop(1, 'rgba(255,196,110,0)');
       ctx.fillStyle = gl; ctx.fillRect(x - 220, y0 - 240, 440, 440);
     }
     ctx.save(); ctx.translate(x, y0 + dy); ctx.scale(sx, sy);
-    const A = TW * 0.7, B = TH * 0.7, Hh = 72, RH = 66;
-    if (hs.style === 'igloo') { igloo(ctx, t, hs, k, lit, A, B); ctx.restore(); return puff(ctx, a, x, y0); }
-    const L = [-A, 0], R = [A, 0], F = [0, B];
-    const up = (p, h) => [p[0], p[1] - h];
-    G.poly(ctx, [L, F, up(F, Hh), up(L, Hh)], { fill: P.wallL, lw: 4, seed: 610 + k, hatch: { color: 'rgba(0,0,0,0.12)', gap: 8 } });
-    G.poly(ctx, [F, R, up(R, Hh), up(F, Hh)], { fill: P.wallR, lw: 4, seed: 620 + k });
-    G.poly(ctx, [[-A * 0.62, -B * 0.38 + 2], [-A * 0.3, B * 0.08 + 2], [-A * 0.3, B * 0.08 - 36], [-A * 0.62, -B * 0.38 - 36]], { fill: '#6B4A33', lw: 3, seed: 630 + k });
-    G.poly(ctx, [[A * 0.22, B * 0.4 - 22], [A * 0.68, -B * 0.08 - 22], [A * 0.68, -B * 0.08 - 48], [A * 0.22, B * 0.4 - 48]], { fill: lit ? '#FFD36E' : '#3A3550', lw: 3, seed: 640 + k });
-    const apex = [0, -Hh - RH], e = 8;
-    const Le = [L[0] - e, L[1] - Hh], Re = [R[0] + e, R[1] - Hh], Fe = [F[0], F[1] - Hh + e * 0.5];
-    G.poly(ctx, [Le, Fe, apex], { fill: P.roofL, lw: 4, seed: 650 + k });
-    G.poly(ctx, [Fe, Re, apex], { fill: P.roofR, lw: 4, seed: 660 + k });
-    const cap = (p) => [lerp(apex[0], p[0], 0.55), lerp(apex[1], p[1], 0.55)];
-    G.poly(ctx, [cap(Le), cap(Fe), cap(Re), apex], { fill: '#FFFFFF', lw: 3, seed: 670 + k });
-    if (lit) garland(ctx, [Le, Fe, Re], 750 + k * 20, 7);
-    G.rrect(ctx, A * 0.25, -Hh - RH * 0.75, 14, 30, 2, { fill: '#9C4A3A', lw: 3, seed: 680 + k });
-    if (lit) for (let s2 = 0; s2 < 3; s2++) {
-      const ph = ((t - hs.light) * 0.6 + s2 / 3) % 1;
-      G.ellipse(ctx, A * 0.25 + 7 + ph * 26, -Hh - RH * 0.8 - 12 - ph * 80, 9 + ph * 10, 7 + ph * 8, { fill: `rgba(240,240,250,${0.9 * (1 - ph)})`, lw: 2, seed: 690 + s2 });
+    if (hs.style === 'igloo') igloo(ctx, t, hs, k, lit, TW * 0.7, TH * 0.7);
+    else {
+      const d = DESIGNS[hs.style](ctx, t, k, lit);
+      if (lit) {
+        garland(ctx, d.garland, 750 + k * 20, d.sag);
+        if (d.extra) garland(ctx, d.extra, 770 + k * 20, d.sag);
+        if (d.smoke) for (let s2 = 0; s2 < 3; s2++) {
+          const ph = ((t - hs.light) * 0.6 + s2 / 3) % 1;
+          G.ellipse(ctx, d.smoke[0] + ph * 26, d.smoke[1] - 10 - ph * 80, 9 + ph * 10, 7 + ph * 8, { fill: `rgba(240,240,250,${0.9 * (1 - ph)})`, lw: 2, seed: 690 + s2 });
+        }
+      }
     }
     ctx.restore();
     puff(ctx, a, x, y0);
@@ -227,12 +351,12 @@
       const a = t - hs.t;
       if (a >= 0 && a < 1.3) {
         const al = a < 0.9 ? 1 : 1 - (a - 0.9) / 0.4;
-        G.text(ctx, '+1 житель', x, y0 - (hs.style === 'igloo' ? 170 : 240) - a * 60, { size: 46, fam: FONT, color: '#7CE38B', align: 'center', alpha: al, stroke: '#123018', strokeW: 9 });
+        G.text(ctx, '+1 житель', x, y0 - (TAGH[hs.style] || 160) - 70 - a * 60, { size: 46, fam: FONT, color: '#7CE38B', align: 'center', alpha: al, stroke: '#123018', strokeW: 9 });
       }
       const p = clamp((t - hs.light) / 0.25);
       if (p > 0) {
         const size = 28, tw = G.measure(ctx, hs.name, size, FONT);
-        const yy = y0 - (hs.style === 'igloo' ? 100 : 165) + 10 * (1 - ease.outBack(p, 2));
+        const yy = y0 - (TAGH[hs.style] || 160) + 10 * (1 - ease.outBack(p, 2));
         ctx.save(); ctx.globalAlpha = p;
         G.rrect(ctx, x - tw / 2 - 14, yy - 30, tw + 28, 44, 22, { fill: '#FFFFFF', lw: 4, seed: 700 + k });
         G.poly(ctx, [[x - 9, yy + 13], [x + 9, yy + 13], [x, yy + 26]], { fill: '#FFFFFF', lw: 0, seed: 710 + k });
