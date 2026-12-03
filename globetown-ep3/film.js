@@ -11,7 +11,7 @@
   const T = S.T, BEAT = S.BEAT;
 
   // ---------- iso grid (world coordinates; the camera moves over them) ----------
-  const N = S.N, TW = 31, TH = 15.5, DEPTH = 26;
+  const N = S.N, TW = 21, TH = 10.5, DEPTH = 20;
   const TW0 = 70, TH0 = 35, K = TW / TW0; // houses and props are drawn at the 70px design size, scaled by K
   const SK = TW / 50; // traffic was designed on 50px tiles
   const OX = 540, OY = 1000;
@@ -26,9 +26,19 @@
 
   // ---------- the map grows: new tiles rise ring by ring ----------
   const ring = (i, j) => Math.max(S.O - i, S.O - j, i - (S.O + 9), j - (S.O + 9));
-  const tAppear = (i, j) => (S.inOld(i, j) ? -99 : ev.expand + 0.1 + (ring(i, j) - 1) * 0.38 + U.hash(i, j, 41) * 0.3);
+  const tAppear = (i, j) => (S.inOld(i, j) ? -99 : ev.expand + 0.1 + (ring(i, j) - 1) * 0.2 + U.hash(i, j, 41) * 0.25);
   const rise = (i, j, t) => clamp((t - tAppear(i, j)) / 0.35);
   const visible = (fi, fj, t) => { const i = Math.round(fi), j = Math.round(fj); return onIsland(i, j) && rise(i, j, t) >= 1; };
+
+  const HOUSE_AT = new Set(ev.houses.map((h) => h.lot.join(',')));
+  const TREE_AT = new Set(S.trees.map((p) => p.join(',')));
+  const GAPTREES = [];
+  for (const [i, j] of TILES) {
+    if (isRoad(i, j) || TREE_AT.has(i + ',' + j) || S.inOld(i, j) || Object.values(S.decor).some(([a, b]) => a === i && b === j)) continue;
+    let ok = true;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (HOUSE_AT.has((i + a) + ',' + (j + b)) || (a === 0 && b === 0 ? false : false)) ok = false;
+    if (ok && U.hash(i, j, 91) > 0.45) GAPTREES.push([i, j]);
+  }
 
   // ---------- camera ----------
   const AX = 540, AY = 1000;
@@ -39,12 +49,12 @@
   const mix3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
   function follow(t) { // glides from lot to lot with the cursor
     const n = CUSTOM.length;
-    if (t <= CUSTOM[0].light - 0.05) return [...housePos(CUSTOM[0]), 2.6];
+    if (t <= CUSTOM[0].light - 0.05) return [...housePos(CUSTOM[0]), 3.6];
     for (let k = 0; k < n - 1; k++) {
       const a = CUSTOM[k].light - 0.05, b = CUSTOM[k + 1].t - 0.02; // land here, then glide to the next lot just in time
-      if (t < b) return [...mix3([...housePos(CUSTOM[k]), 2.6], [...housePos(CUSTOM[k + 1]), 2.6], sm((t - a) / (b - a)))];
+      if (t < b) return [...mix3([...housePos(CUSTOM[k]), 3.6], [...housePos(CUSTOM[k + 1]), 3.6], sm((t - a) / (b - a)))];
     }
-    return [...housePos(CUSTOM[n - 1]), 2.6];
+    return [...housePos(CUSTOM[n - 1]), 3.6];
   }
   // the tower: the top, the hit point on the glass
   const DOME = { cx: OX, cy: OY - 10, rx: 640, ry: 700 };
@@ -54,16 +64,16 @@
   const towerU = (t) => ease.inOutQuad(clamp((t - TOWER.grow[0]) / (TOWER.grow[1] - TOWER.grow[0])));
   const WIDE = [OX, OY, 0.95];
   function cam(t) {
-    const intro = [OX, OY - 10, 1.6 + 0.05 * clamp(t / ev.expand)];
+    const intro = [OX, OY - 10, 2.3 + 0.07 * clamp(t / ev.expand)];
     if (t < ev.expand) return intro;
     const c0 = CUSTOM[0].t;
     if (t < c0 - 0.6) return mix3(intro, [OX, OY, 0.98], sm((t - ev.expand) / (c0 - 0.6 - ev.expand)));
     const last = CUSTOM[CUSTOM.length - 1];
     if (t < last.t + 0.6) return mix3([OX, OY, 0.98], follow(t), sm((t - (c0 - 0.6)) / 1.6));
-    const base = [towerX, towerY - 40, 2.4];
+    const base = [towerX, towerY - 30, 3.2];
     if (t < TOWER.grow[0]) return mix3(follow(t), base, sm((t - (last.t + 0.6)) / (TOWER.grow[0] - last.t - 0.6)));
     if (t < TOWER.grow[1] + 0.9) { // climb with the top of the tower
-      const u = towerU(t), z = lerp(2.4, 1.12, sm(u));
+      const u = towerU(t), z = lerp(3.2, 1.12, sm(u));
       const top = towerY - TOWER_H * u, ys = lerp(760, 420, sm(u));
       const shake = t > ev.hit ? 7 * Math.exp(-(t - ev.hit) * 6) * Math.sin((t - ev.hit) * 70) : 0;
       return [towerX + shake, top - (ys - AY) / z, z];
@@ -100,7 +110,7 @@
   // ---------- island ----------
   function island(ctx, t) {
     const grown = clamp((t - ev.expand) / 1.6);
-    G.ellipse(ctx, OX, OY + lerp(9, 15, grown) * TH + 90, lerp(400, 640, grown), lerp(36, 52, grown), { fill: 'rgba(0,0,0,0.25)', lw: 0, seed: 1 });
+    G.ellipse(ctx, OX, OY + lerp(9, N - 1, grown) * TH + 90, lerp(260, 640, grown), lerp(26, 52, grown), { fill: 'rgba(0,0,0,0.25)', lw: 0, seed: 1 });
     for (const [i, j] of TILES) {
       const p = rise(i, j, t);
       if (p <= 0) continue;
@@ -109,14 +119,16 @@
       if (!onIsland(i, j + 1) || rise(i, j + 1, t) < 1) G.poly(ctx, [[x - TW, y], [x, y + TH], [x, y + TH + DEPTH], [x - TW, y + DEPTH]], { fill: '#6B4A6E', lw: 3, seed: 10 + i * 7 + j, hatch: { color: 'rgba(0,0,0,0.15)', gap: 8 } });
       if (!onIsland(i + 1, j) || rise(i + 1, j, t) < 1) G.poly(ctx, [[x, y + TH], [x + TW, y], [x + TW, y + DEPTH], [x, y + TH + DEPTH]], { fill: '#4E3552', lw: 3, seed: 60 + i * 7 + j, hatch: { color: 'rgba(0,0,0,0.2)', gap: 8 } });
       const road = isRoad(i, j);
-      G.poly(ctx, diamond(x, y), { fill: road ? '#5C6380' : (i + j) % 2 ? '#F3F7FD' : '#E6EEF8', lw: 1.6, seed: 120 + i * 17 + j, stroke: road ? 'rgba(30,30,50,0.6)' : 'rgba(60,70,110,0.3)' });
+      ctx.beginPath(); diamond(x, y).forEach(([px, py], q) => (q ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath();
+      ctx.fillStyle = road ? '#5C6380' : (i + j) % 2 ? '#F2F6FC' : '#EAF0F8'; ctx.fill();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = road ? 'rgba(30,30,50,0.5)' : 'rgba(60,70,110,0.12)'; ctx.stroke();
       if (road && p >= 1) roadMarks(ctx, i, j);
       ctx.restore();
     }
   }
   function roadMarks(ctx, i, j) {
-    const alongI = isRoad(i, j - 1) === false && (j === 1 || j === 6 || j === 10 || j === 14), alongJ = i === 1 || i === 8 || i === 14;
-    const rowRoad = j === 1 || j === 6 || j === 10 || j === 14;
+    const alongI = false, alongJ = S.COLS.includes(i);
+    const rowRoad = S.ROWS.includes(j);
     if (rowRoad && alongJ) return; // crossroads
     if (rowRoad) {
       for (const e of [-0.5, 0.5]) G.line(ctx, [isoF(i - 0.5, j + e), isoF(i + 0.5, j + e)], { color: '#C9D3E6', lw: 3, seed: 180 + i * 3 + j });
@@ -129,11 +141,11 @@
   }
 
   // ---------- traffic ----------
-  const ROADS = [[1, 'i'], [6, 'i'], [10, 'i'], [14, 'i'], [1, 'j'], [8, 'j'], [14, 'j']];
+  const ROADS = [...S.ROWS.map((r) => [r, 'i']), ...S.COLS.map((c) => [c, 'j'])];
   const CAR_COL = ['#C8463D', '#6FB6FF', '#FFD36E', '#7CE38B', '#F4F4F4', '#FF8AD8', '#E0703E'];
   const CARS = [];
   ROADS.forEach(([road, axis], r) => [1, -1].forEach((dir, d) => CARS.push({ road, axis, dir, speed: 0.9 + U.hash(r, d, 61) * 0.5, phase: U.hash(r, d, 62) * 17, color: CAR_COL[(r * 2 + d) % CAR_COL.length] })));
-  const PEOPLE = Array.from({ length: 20 }, (_, n) => {
+  const PEOPLE = Array.from({ length: 30 }, (_, n) => {
     const [road, axis] = ROADS[n % ROADS.length];
     return { road, axis, side: U.hash(n, 51) > 0.5 ? 0.44 : -0.44, dir: U.hash(n, 52) > 0.5 ? 1 : -1, speed: 0.3 + U.hash(n, 53) * 0.25, phase: U.hash(n, 54) * 17,
       coat: ['#C8463D', '#3F6EAE', '#7CE38B', '#FFD36E', '#8E4A78', '#E0703E'][n % 6], hat: ['#FFFFFF', '#C8463D', '#2F7A5A'][n % 3] };
@@ -185,8 +197,8 @@
     ctx.restore();
   }
   const LAMPS = [];
-  for (const j of [1, 6, 10, 14]) for (const i of [3, 6, 11, 12]) LAMPS.push([i, j + (j < 8 ? -0.5 : 0.5)]);
-  for (const i of [1, 8, 14]) for (const j of [3, 8, 12]) LAMPS.push([i + 0.5, j]);
+  for (const j of S.ROWS) for (const i of [1, 5, 9, 15, 17, 22]) LAMPS.push([i, j + (j < N / 2 ? -0.5 : 0.5)]);
+  for (const i of S.COLS) for (const j of [4, 8, 12, 16, 20]) LAMPS.push([i + 0.5, j]);
   function lamp(ctx, t, fi, fj, n) {
     if (!visible(fi, fj, t)) return;
     const [x, y] = isoF(fi, fj);
@@ -781,7 +793,7 @@
     if (t < hs.grow[0]) return;
     const u = towerU(t), hgt = TOWER_H * u, [x, y] = iso(...hs.lot);
     const Q = (a, b, z) => [x + (a - b) * TW, y + (a + b) * TH - z];
-    const A = 0.42;
+    const A = 0.6;
     G.poly(ctx, [Q(-A, A, 0), Q(A, A, 0), Q(A, A, hgt), Q(-A, A, hgt)], { fill: '#33508A', lw: 2.5, seed: 7000 });
     G.poly(ctx, [Q(A, A, 0), Q(A, -A, 0), Q(A, -A, hgt), Q(A, A, hgt)], { fill: '#4C6EB0', lw: 2.5, seed: 7001 });
     const lit = t >= hs.light - 0.8;
@@ -975,7 +987,7 @@
       ctx.translate(AX, AY); ctx.scale(CAM[2], CAM[2]); ctx.translate(-CAM[0], -CAM[1]);
       island(ctx, t);
       const items = [];
-      for (const [i, j] of S.trees) {
+      for (const [i, j] of [...S.trees, ...GAPTREES]) {
         const p = rise(i, j, t - 0.15); if (p <= 0) continue;
         items.push([i + j + 0.1, () => { const [x, y] = iso(i, j); tree(ctx, x + (U.hash(i, j, 3) - 0.5) * 14, y + 4, K * (0.9 + U.hash(i, j, 4) * 0.3) * ease.outBack(p, 2), 1000 + i * 17 + j); }]);
       }

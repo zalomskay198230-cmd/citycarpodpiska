@@ -56,10 +56,11 @@
   ];
 
   // ---------- the map: 16x16; the episode-2 town (10x10) sits in the middle at offset 3 ----------
-  const N = 16, O = 3;
+  const N = 24, O = 7;
+  const ROWS = [2, 6, 10, 14, 18, 22], COLS = [3, 12, 20]; // streets (j = row) and avenues (i = col); 10, 14 and 12 are the old town's
   const inOld = (i, j) => i >= O && j >= O && i < O + 10 && j < O + 10;
-  const isRoad = (i, j) => j === 6 || j === 10 || i === 8 || j === 1 || j === 14 || i === 1 || i === 14;
-  const decor = { bigTree: [9 + O, 0 + O], snowman: [0 + O, 9 + O], sign: [15, 15] };
+  const isRoad = (i, j) => ROWS.includes(j) || COLS.includes(i);
+  const decor = { bigTree: [9 + O, 0 + O], snowman: [0 + O, 9 + O], sign: [N - 1, N - 1] };
   const key = (i, j) => i + ',' + j;
   const isDecor = (i, j) => Object.values(decor).some(([a, b]) => a === i && b === j);
 
@@ -73,7 +74,7 @@
       const a = i - O, b = j - O;
       if (ep2Lot.has(key(i, j)) || (a === 9 && b === 9)) continue;
       if (a === 0 || b === 0 || a === 9 || b === 9 ? U.hash(a, b, 7) > 0.35 : U.hash(a, b, 7) > 0.8) trees.push([i, j]);
-    } else if (i === 0 || j === 0 || i === N - 1 || j === N - 1 ? U.hash(i, j, 17) > 0.45 : U.hash(i, j, 17) > 0.9) trees.push([i, j]);
+    } else if (i === 0 || j === 0 || i === N - 1 || j === N - 1 ? U.hash(i, j, 17) > 0.4 : U.hash(i, j, 17) > 0.86) trees.push([i, j]);
   }
   const treeSet = new Set(trees.map(([i, j]) => key(i, j)));
 
@@ -103,11 +104,12 @@
 
   // ---------- lots: next to a road, never touching another house ----------
   const taken = new Set(old.map((h) => key(...h.lot)));
-  const near = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => taken.has(key(i + a, j + b)));
+  // a free tile all around every house, so nothing stands back to back
+  const near = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([a, b]) => taken.has(key(i + a, j + b)));
   const byRoad = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => isRoad(i + a, j + b));
   const cands = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    if (isRoad(i, j) || isDecor(i, j) || treeSet.has(key(i, j)) || taken.has(key(i, j))) continue;
+    if (isRoad(i, j) || isDecor(i, j) || treeSet.has(key(i, j)) || taken.has(key(i, j)) || !byRoad(i, j)) continue;
     cands.push([i, j]);
   }
   const C = (N - 1) / 2;
@@ -119,7 +121,7 @@
     return c;
   };
   // the tower: front-centre, so it can reach the top of the globe
-  const towerLot = pick(([i, j]) => i + j >= 15 && i + j <= 18 && Math.abs(i - j) <= 3);
+  const towerLot = pick(([i, j]) => i + j >= N - 1 && i + j <= N + 3 && Math.abs(i - j) <= 4);
   // ordered houses: the 27 lots nearest the middle, then visited in a loop around the town
   const customLots = custom.map(() => pick());
   const ang = ([i, j]) => Math.atan2((i + j) - 2 * C, ((i - j) * 2)); // screen angle around the centre
@@ -162,6 +164,6 @@
   const markers = { expand: ev.expand, wave: ev.wave, end: ev.end, hit: { t: ev.hit, sync: 'av' }, cta: ev.cta };
   houses.filter((h) => h.kind === 'custom').forEach((h, k) => { if (k % 9 === 0) markers['house' + (k + 1)] = { t: h.t, sync: 'av' }; });
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, O, inOld, isRoad, decor, trees, spare, ev, markers };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, O, ROWS, COLS, inOld, isRoad, decor, trees, spare, ev, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();
