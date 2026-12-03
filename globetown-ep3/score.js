@@ -26,7 +26,7 @@
     cta: 13, // call to action
     end: 15,
   };
-  const DURATION = T(B.end) + 2.0;
+  const DURATION = T(B.end) + 4.0; // the voiceover's last line and laugh end ~T(B.end)+2.8
 
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' },
@@ -96,7 +96,7 @@
   ];
   const tower = ['@s_ansaarr', 'tower'];
   const plain = [
-    '@novoselova0_0', '@i_berdnikovaa', '@mrs.icebaby', '@anzhelika.sarkisy', '@_.victoria_dashen', '@lizok_elisabet',
+    '@novoselova0_0', '@i_berdnikovaa', '@mrs.icebaby', '@anzhelika.sarkisyaan', '@_.victoria_dashenko._', '@lizok_elisabet',
     '@inzhila373', '@lera_lovelov', '@_gnev_2005', '@muktarova.x_', '@parsiyevagozal', '@sofikso', '@vavalera015',
     '@anyshaall', '@b_yaseka', '@ore_ore1', '@danko.939', '@igor__borsch', '@monstiez_lina', '@_aitmyrzawvs.1',
     '@sheep.943120', '@susanna14771',
@@ -146,15 +146,19 @@
     wave: T(B.wave),
     cta: T(B.cta),
     end: T(B.end),
-    // voiceover: waiting for the user's recording (voice/ep3-voice.mp3); captions follow these placeholder times
-    vo: [],
-    intro: [0.3, 1.5, 3.2], // "Ого!" / "Нас уже 50!" / "Городу стало тесно — расширяем карту!"
-    zaselyaemsya: T(B.wave) - 0.1, // "Заселяемся!"
+    // voiceover: the user's recording (voice/ep3-voice.mp3), cut at its pauses into greeting / "Заселяемся!" / call to action
+    vo: [
+      { t: 0.2, file: 'voice/ep3-intro.wav', text: 'Ого! Нас уже пятьдесят! Городу стало тесно — расширяем карту!' },
+      { t: T(B.wave) - 0.15, file: 'voice/ep3-mid.wav', text: 'Заселяемся!' },
+      { t: T(B.cta), file: 'voice/ep3-cta.wav', text: 'Не успел попасть в город? Подписывайся и напиши в комментариях, какой дом тебе построить! Построю в следующей серии!' },
+    ],
+    intro: [0.2, 0.2 + 1.2, 0.2 + 3.25, 0.2 + 4.75], // "Ого!" / "Нас уже 50!" / "Городу стало тесно" / "расширяем карту!"
+    zaselyaemsya: T(B.wave) - 0.15 + 0.1,
     cap1: T(B.cta) + 0.1, // "Не успел попасть в город?"
-    cap2: T(B.cta) + 1.6, // "Подписывайся"
-    cap2b: T(B.cta) + 2.5, // "и напиши в комментах,"
-    cap2c: T(B.cta) + 3.6, // "какой дом построить!"
-    cap3: T(B.cta) + 5.0, // "Построю в следующей серии!"
+    cap2: T(B.cta) + 1.7, // "Подписывайся"
+    cap2b: T(B.cta) + 2.7, // "и напиши в комментах,"
+    cap2c: T(B.cta) + 3.9, // "какой дом построить!"
+    cap3: T(B.cta) + 5.7, // "Построю в следующей серии!"
     menu: [0, 1, 2, 3].map((b) => T(B.cta + 1, b)),
   };
   // land notes for the ordered houses: a rising-and-falling pentatonic line, one per beat

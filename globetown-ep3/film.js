@@ -963,7 +963,7 @@
       G.text(ctx, 'серия 3', TX, SAFE.y + 180, { size: 70, fam: FONT, color: '#FFD36E', align: 'center', alpha: ta, stroke: '#1A1230', strokeW: 10 });
     }
     { // greeting, one phrase at a time
-      const L = [['Ого!', 110, '#FFD36E'], ['Нас уже 50!', 100, '#FFFFFF'], ['Расширяем карту!', 84, '#7CE38B']];
+      const L = [['Ого!', 110, '#FFD36E'], ['Нас уже 50!', 100, '#FFFFFF'], ['Городу тесно!', 92, '#FFFFFF'], ['Расширяем карту!', 84, '#7CE38B']];
       const out = 1 - clamp((t - ev.expand - 1.2) / 0.35);
       for (let i = L.length - 1; i >= 0; i--) { if (t < ev.intro[i] || out <= 0) continue; stamp(L[i][0], ev.intro[i], SAFE.y + 420, L[i][1], L[i][2], i % 2 ? 0.02 : -0.03, out); break; }
     }
