@@ -515,6 +515,19 @@
     }
     // voiceover subtitles, one phrase at a time
     const stampK = (t0) => 1 + 0.3 * (1 - ease.outBack(clamp((t - t0) / 0.25), 2));
+    { // the greeting at the start: one phrase at a time, below the title
+      const L = [['Ура!', 110, '#FFD36E'], ['Нас уже шестеро!', 92, '#FFFFFF'], ['Встречайте новых жителей!', 74, '#7CE38B']];
+      const out = 1 - clamp((t - 5.7) / 0.35);
+      for (let i = L.length - 1; i >= 0; i--) {
+        const t0 = ev.intro[i];
+        if (t < t0 || out <= 0) continue;
+        const k = stampK(t0);
+        ctx.save(); ctx.globalAlpha = out; ctx.translate(TX, SAFE.y + 420); ctx.scale(k, k); ctx.rotate(i % 2 ? 0.02 : -0.03);
+        G.text(ctx, L[i][0], 0, 0, { size: L[i][1], fam: FONT, color: L[i][2], align: 'center', stroke: '#1A1230', strokeW: 12 });
+        ctx.restore();
+        break;
+      }
+    }
     if (t >= ev.cap1 && t < ev.cap2) {
       const k = stampK(ev.cap1);
       ctx.save(); ctx.translate(TX, SAFE.y + 130); ctx.scale(k, k); ctx.rotate(-0.03);

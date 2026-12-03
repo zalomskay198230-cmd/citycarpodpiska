@@ -13,7 +13,7 @@
   const WIDE = W / H > 1.2;
   const clock = makeClock({ bpm: 96, offset: 0.3 }); // 1 beat = 0.625s, 1 bar = 2.5s
   const { T, BEAT } = clock;
-  const DURATION = T(7) + 1.7; // ~17.2s
+  const DURATION = T(7) + 2.3; // ~20.1s: room for the laugh at the end of the voiceover
 
   const S = {
     intro: [0, T(2)], // the empty island map
@@ -73,16 +73,17 @@
       { t: T(4, 1.5), tile: [6, 2] }, { t: T(4, 3.5), tile: [4, 4] },
     ],
     cursorOut: T(5),
-    // voiceover: the user's own recording (voice/user-voice.mp3), cut into two lines at its pauses.
-    // Line 2 starts right after line 1 so the longer read still ends before the fade.
+    // voiceover: the user's recording for this episode (voice/ep2-voice.mp3), cut at its long pause:
+    // the greeting opens the film over the empty map, the call to action plays at the end.
     vo: [
-      { t: T(5), file: 'voice/user-l1.wav', text: 'Хочешь свой дом?' },
-      { t: T(5) + 1.15, file: 'voice/user-l2.wav', text: 'Подписывайся, и напиши в комментариях, какой дом тебе построить!' },
+      { t: 0.2, file: 'voice/ep2-intro.wav', text: 'Ура! Нас уже шестеро! Встречайте новых жителей Глобтауна!' },
+      { t: T(5), file: 'voice/ep2-cta.wav', text: 'Хочешь свой дом? Подписывайся и напиши в комментариях, какой дом тебе построить!' },
     ],
-    cap1: T(5), // "Хочешь свой дом?"
-    cap2: T(5) + 1.15 + 0.05, // "Подписывайся" (phrase starts 0.05s into line 2)
-    cap2b: T(5) + 1.15 + 1.23, // "...и напиши в комментах,"
-    cap2c: T(5) + 1.15 + 2.78, // "...какой дом построить!"
+    intro: [0.2, 0.2 + 1.15, 0.2 + 3.05], // "Ура!" / "Нас уже шестеро!" / "Встречайте новых жителей!"
+    cap1: T(5) + 0.05, // "Хочешь свой дом?"
+    cap2: T(5) + 1.3, // "Подписывайся"
+    cap2b: T(5) + 2.35, // "...и напиши в комментах,"
+    cap2c: T(5) + 3.63, // "...какой дом построить!"
     menu: [0, 1, 2, 3].map((b) => T(6, b)), // build-menu cards pop in, one per beat
     end: T(7),
   };
@@ -93,6 +94,7 @@
     markers['house' + (i + 1)] = { t: h.t, sync: 'av' };
     markers['light' + (i + 1)] = { t: h.light, sync: 'av' };
   });
+  markers.hello = { t: ev.intro[1], sync: 'v' };
   markers.cap1 = { t: ev.cap1, sync: 'v' };
   markers.cap2 = { t: ev.cap2, sync: 'v' };
 
