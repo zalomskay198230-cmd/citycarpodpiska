@@ -5,7 +5,7 @@
   const { clamp, lerp, ease } = U;
   const W = G.W, H = G.H;
   const SAFE = G.SAFE, TX = SAFE.x + SAFE.w / 2; // text centre inside the safe area
-  const cx = 540, cy = 990, R = 300; // the globe
+  const cx = 540, cy = 985, R = 330; // the globe
   const SILL = 1335; // top of the windowsill
   const PIVOT = [cx, SILL]; // the globe rocks around its base
   const floorY = (x) => cy + R * 0.5 - 28 * (1 - Math.pow((x - cx) / (R * 0.95), 2));
@@ -20,8 +20,8 @@
     g.addColorStop(0, '#141633'); g.addColorStop(1, '#2E3A78');
     ctx.fillStyle = g; ctx.fillRect(wx0, wy0, wx1 - wx0, wy1 - wy0);
     ctx.save(); ctx.beginPath(); ctx.rect(wx0, wy0, wx1 - wx0, wy1 - wy0); ctx.clip();
-    G.ellipse(ctx, 830, 300, 54, 54, { fill: '#FFF4D6', lw: 4, seed: 61 });
-    G.ellipse(ctx, 850, 288, 44, 44, { fill: '#18204A', lw: 0, seed: 62 });
+    G.ellipse(ctx, 885, 560, 50, 50, { fill: '#FFF4D6', lw: 4, seed: 61 });
+    G.ellipse(ctx, 905, 548, 41, 41, { fill: '#18204A', lw: 0, seed: 62 });
     // distant rooftops with a few lit windows (the future city)
     const roofs = [[60, 1130, 150], [200, 1090, 120], [330, 1150, 160], [690, 1110, 140], [820, 1070, 130], [940, 1140, 140]];
     roofs.forEach(([x, y, w], i) => {
@@ -46,6 +46,16 @@
     // windowsill
     G.rrect(ctx, -20, SILL, W + 40, 60, 8, { fill: '#A0704A', lw: 5, seed: 94, hatch: { color: 'rgba(60,30,10,0.15)', gap: 12 } });
     G.rrect(ctx, -20, SILL + 58, W + 40, 40, 6, { fill: '#7A5236', lw: 5, seed: 95 });
+    for (let x = 30; x < W; x += 90) G.line(ctx, [[x, SILL + 110], [x, H]], { color: 'rgba(255,220,180,0.06)', lw: 14, seed: 500 + x });
+    // a mug of cocoa on the sill, steaming
+    const mx = 140, my = SILL + 6;
+    G.rrect(ctx, mx - 45, my - 95, 90, 95, 14, { fill: '#E9DCC3', lw: 5, seed: 96 });
+    G.ellipse(ctx, mx + 52, my - 50, 22, 26, { fill: null, stroke: '#2A2320', lw: 8, seed: 97 });
+    G.line(ctx, [[mx - 25, my - 60], [mx - 10, my - 42], [mx + 6, my - 60], [mx + 22, my - 42]], { color: '#C8463D', lw: 6, seed: 98 });
+    for (let k = 0; k < 2; k++) {
+      const ph = (t * 0.5 + k / 2) % 1;
+      G.line(ctx, [[mx - 10 + k * 20, my - 110 - ph * 90], [mx + k * 20, my - 140 - ph * 90], [mx - 10 + k * 20, my - 170 - ph * 90]], { color: `rgba(255,255,255,${0.5 * Math.sin(Math.PI * ph)})`, lw: 6, seed: 99 + k });
+    }
   }
 
   // ---------- shaking ----------
@@ -103,19 +113,19 @@
     }
   }
 
-  function house(ctx, t, x, y) {
-    if (t < ev.house) return;
-    const lit = t >= ev.light;
-    const s = 0.82 * (0.45 + 0.55 * ease.outBack(clamp((t - ev.house) / 0.35), 2.2));
+  function house(ctx, t, hs, x, y) {
+    if (t < hs.t) return;
+    const lit = t >= hs.light;
+    const s = 0.7 * (0.45 + 0.55 * ease.outBack(clamp((t - hs.t) / 0.35), 2.2));
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     const w = 190, h = 140;
     if (lit) {
-      const k = 1 + 0.6 * Math.exp(-(t - ev.light) * 4);
+      const k = 1 + 0.6 * Math.exp(-(t - hs.light) * 4);
       const gl = ctx.createRadialGradient(0, -60, 10, 0, -60, 270 * k);
       gl.addColorStop(0, 'rgba(255,196,110,0.6)'); gl.addColorStop(1, 'rgba(255,196,110,0)');
       ctx.fillStyle = gl; ctx.fillRect(-340, -380, 680, 680);
       for (let k2 = 0; k2 < 3; k2++) { // smoke puffs rise and loop
-        const ph = ((t - ev.light) * 0.6 + k2 / 3) % 1;
+        const ph = ((t - hs.light) * 0.6 + k2 / 3) % 1;
         G.ellipse(ctx, 60 + ph * 40, -h - 110 - ph * 120, 14 + ph * 16, 11 + ph * 12, { fill: `rgba(240,240,250,${0.9 * (1 - ph)})`, lw: 3, seed: 30 + k2 });
       }
     }
@@ -129,13 +139,22 @@
     G.line(ctx, [[10, -72], [66, -72]], { color: '#5B3A2E', lw: 4, seed: 18 });
     ctx.restore();
     // snow puff as it pops out
-    const a = t - ev.house;
+    const a = t - hs.t;
     if (a < 0.6) {
       for (let i = 0; i < 14; i++) {
-        const ang = Math.PI + (i / 13) * Math.PI, d = 40 + a * 320;
+        const ang = Math.PI + (i / 13) * Math.PI, d = 30 + a * 220;
         ctx.fillStyle = `rgba(255,255,255,${1 - a / 0.6})`;
-        ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y - 30 + Math.sin(ang) * d * 0.6, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y - 20 + Math.sin(ang) * d * 0.6, 7, 0, Math.PI * 2); ctx.fill();
       }
+    }
+    // the resident's name plate, on the snow in front of the house
+    const pa = clamp((t - hs.t - 0.15) / 0.25);
+    if (pa > 0) {
+      const size = 36, tw = G.measure(ctx, hs.name, size, FONT);
+      ctx.save(); ctx.globalAlpha = pa;
+      G.rrect(ctx, x - tw / 2 - 12, y + 14, tw + 24, 48, 8, { fill: '#7A5236', lw: 4, seed: 400 + Math.round(x) });
+      G.text(ctx, hs.name, x, y + 49, { size, fam: FONT, color: '#FFF4D6', align: 'center' });
+      ctx.restore();
     }
   }
 
@@ -155,9 +174,6 @@
     ctx.translate(PIVOT[0] + v * 40, PIVOT[1] + lift); ctx.rotate(v * 0.07); ctx.translate(-PIVOT[0], -PIVOT[1]);
     // shadow + base
     G.ellipse(ctx, cx, SILL + 6, 270, 18, { fill: 'rgba(0,0,0,0.3)', lw: 0, seed: 1 });
-    G.poly(ctx, [[cx - 220, cy + R * 0.86], [cx + 220, cy + R * 0.86], [cx + 260, SILL + 4], [cx - 260, SILL + 4]], { fill: '#B8432F', lw: 6, seed: 2, hatch: { color: 'rgba(0,0,0,0.15)', gap: 11 } });
-    G.rrect(ctx, cx - 235, cy + R * 0.82, 470, 28, 10, { fill: '#E3B04B', lw: 5, seed: 3 });
-    G.decor(() => G.text(ctx, 'GLOBETOWN', cx, SILL - 16, { size: 52, fam: 'Bungee', weight: 400, color: '#FFE7A8', align: 'center', stroke: '#5E1F16', strokeW: 8 }));
     // inside the glass
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
@@ -169,10 +185,10 @@
     for (let i = 0; i <= 30; i++) { const x = cx - R + (2 * R * i) / 30; pts.push([x, floorY(x)]); }
     pts.push([cx + R, cy + R], [cx - R, cy + R]);
     G.shape(ctx, pts, { fill: '#F7FBFF', lw: 5, seed: 8 });
-    tree(ctx, cx - 185, floorY(cx - 185) + 6, 1.0, 40);
-    tree(ctx, cx + 195, floorY(cx + 195) + 6, 0.85, 50);
-    house(ctx, t, cx, floorY(cx) + 16);
+    tree(ctx, cx - 262, floorY(cx - 262) + 6, 0.7, 40);
+    tree(ctx, cx + 265, floorY(cx + 265) + 6, 0.62, 50);
     snowInside(ctx, t);
+    for (const hs of ev.houses) house(ctx, t, hs, cx + hs.dx, floorY(cx + hs.dx) + 4);
     ctx.restore();
     // glass highlight + rim
     ctx.save();
@@ -181,6 +197,9 @@
     ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx, cy, R - 38, Math.PI * 1.5, Math.PI * 1.56); ctx.stroke();
     ctx.restore();
     G.ellipse(ctx, cx, cy, R, R, { fill: null, stroke: '#2A2320', lw: 7, seed: 9 });
+    G.poly(ctx, [[cx - 220, cy + R * 0.86], [cx + 220, cy + R * 0.86], [cx + 260, SILL + 4], [cx - 260, SILL + 4]], { fill: '#B8432F', lw: 6, seed: 2, hatch: { color: 'rgba(0,0,0,0.15)', gap: 11 } });
+    G.rrect(ctx, cx - 235, cy + R * 0.82, 470, 28, 10, { fill: '#E3B04B', lw: 5, seed: 3 });
+    G.decor(() => G.text(ctx, 'GLOBETOWN', cx, SILL - 16, { size: 52, fam: 'Bungee', weight: 400, color: '#FFE7A8', align: 'center', stroke: '#5E1F16', strokeW: 8 }));
     // mittens hold the globe while it shakes
     let off = null;
     if (t >= ev.handsIn && t < ev.handsOut + 0.7) {
@@ -201,7 +220,7 @@
   }
   function words(ctx, t) {
     // title for the first bars
-    const a = clamp((t - 0.5) / 0.6) * (1 - clamp((t - (ev.house - 0.8)) / 0.5));
+    const a = clamp((t - 0.5) / 0.6) * (1 - clamp((t - (ev.houses[0].t - 0.8)) / 0.5));
     if (a > 0) {
       G.text(ctx, 'Город подписчиков', TX, SAFE.y + 110, { size: 96, fam: FONT, color: '#FFFFFF', align: 'center', alpha: a, stroke: '#1A1230', strokeW: 12 });
       G.text(ctx, 'серия 1', TX, SAFE.y + 190, { size: 70, fam: FONT, color: '#FFD36E', align: 'center', alpha: a, stroke: '#1A1230', strokeW: 10 });
@@ -214,8 +233,8 @@
       const k = 1 + 0.3 * (1 - ease.outBack(clamp((t - ev.cap2) / 0.28), 2));
       const y = SILL + 120;
       ctx.save(); ctx.translate(TX, y); ctx.scale(k, k);
-      G.rrect(ctx, -330, -62, 660, 112, 56, { fill: '#C8463D', lw: 6, seed: 300 });
-      G.text(ctx, 'Ты будешь первым?', 0, 22, { size: 80, fam: FONT, color: '#FFFFFF', align: 'center' });
+      G.rrect(ctx, -380, -62, 760, 112, 56, { fill: '#C8463D', lw: 6, seed: 300 });
+      G.text(ctx, 'Следующий дом — твой?', 0, 22, { size: 80, fam: FONT, color: '#FFFFFF', align: 'center' });
       ctx.restore();
     }
   }
@@ -228,7 +247,8 @@
       room(ctx, t);
       globe(ctx, t);
       ctx.restore();
-      const flash = t >= ev.light ? 0.35 * Math.exp(-(t - ev.light) * 10) : 0; // the window lights up
+      let flash = 0; // each window lighting up warms the whole frame for a moment
+      for (const hs of ev.houses) if (t >= hs.light) flash = Math.max(flash, 0.3 * Math.exp(-(t - hs.light) * 10));
       if (flash > 0.01) { ctx.fillStyle = `rgba(255,220,150,${flash})`; ctx.fillRect(0, 0, W, H); }
       words(ctx, t);
     },

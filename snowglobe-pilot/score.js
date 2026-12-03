@@ -51,10 +51,13 @@
     handsIn: T(1, 2), // mittens slide in from both sides
     shakes: [0, 1, 2, 3].map((b) => T(2, b)), // one shake on every beat of bar 2
     handsOut: T(3), // mittens leave, snow starts settling
-    house: T(4), // the house pops out of the snow
-    light: T(4, 2), // its window lights up
+    // the residents: each house pops out of the snow on a beat, its window lights a beat later
+    houses: [
+      { name: '@__.kismat__', t: T(4), light: T(4, 1), dx: -112 },
+      { name: '@cristian___xa', t: T(4, 2), light: T(4, 3), dx: 112 },
+    ],
     cap1: T(5), // "Каждый подписчик = новый дом"
-    cap2: T(5, 2), // "Ты будешь первым?"
+    cap2: T(5, 2), // "Следующий дом — твой?"
     end: T(6),
   };
   // the snow falls as a descending music-box glissando: one note per 8th in bar 3
@@ -62,8 +65,10 @@
 
   const markers = {
     shake: { t: ev.shakes[0], sync: 'av' },
-    house: { t: ev.house, sync: 'av' },
-    light: { t: ev.light, sync: 'av' },
+    house1: { t: ev.houses[0].t, sync: 'av' },
+    light1: { t: ev.houses[0].light, sync: 'av' },
+    house2: { t: ev.houses[1].t, sync: 'av' },
+    light2: { t: ev.houses[1].light, sync: 'av' },
     cap1: { t: ev.cap1, sync: 'av' },
     cap2: { t: ev.cap2, sync: 'av' },
     end: ev.end,

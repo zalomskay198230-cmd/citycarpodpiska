@@ -47,11 +47,13 @@ fx.addMono(I.noiseSweep(BEAT, 3000, 500, { q: 0.8, pink: true }), ev.handsOut, 0
 // soft brushed shaker groove after the house appears
 clock.eachStep(4, 6, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 
-// ---------- the house: pop + warm bell, then the window chime ----------
-fx.addMono(I.pop(1400), ev.house, 0.6);
-fx.addMono(I.thud(140, 0.1), ev.house, 0.5);
-{ const b = I.bell(m2f(m('F5')), 0.5, 2, 2); fx.addMono(b, ev.house, 0.2); verb.addMono(b, ev.house, 0.2); }
-{ const tg = I.ting(m('C7')); fx.addMono(tg, ev.light, 0.35); verb.addMono(tg, ev.light, 0.3); }
+// ---------- the houses: pop + warm bell, then the window chime (one per resident) ----------
+ev.houses.forEach((h, i) => {
+  fx.addMono(I.pop(1300 + i * 300), h.t, 0.6, i ? 0.25 : -0.25);
+  fx.addMono(I.thud(140, 0.1), h.t, 0.5);
+  const b = I.bell(m2f(m(i ? 'A5' : 'F5')), 0.5, 2, 2); fx.addMono(b, h.t, 0.2); verb.addMono(b, h.t, 0.2);
+  const tg = I.ting(m(i ? 'E7' : 'C7')); fx.addMono(tg, h.light, 0.35, i ? 0.25 : -0.25); verb.addMono(tg, h.light, 0.3);
+});
 
 // ---------- caption stamps ----------
 for (const [t, p] of [[ev.cap1, 1], [ev.cap2, 1.2]]) {
