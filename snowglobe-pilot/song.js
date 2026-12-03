@@ -19,7 +19,7 @@ for (const c of sc.chords) {
 }
 
 // ---------- pizzicato bass on beats 1 and 3 (from bar 2) ----------
-clock.eachStep(2, 6, 4, (t, b, s) => {
+clock.eachStep(2, 7, 4, (t, b, s) => {
   if (s % 2) return;
   const c = sc.chordAt(t);
   if (c) bass.addMono(I.pizz(c.bass + 12 + (s === 2 ? 7 : 0)), t, 0.5);
@@ -35,7 +35,7 @@ for (const n of sc.cursorNotes) {
 }
 
 // soft brushed shaker groove after the house appears
-clock.eachStep(3, 6, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
+clock.eachStep(3, 7, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 
 // ---------- the houses: whoosh down, land (thud + pop + bell), then the window chime ----------
 ev.houses.forEach((h, i) => {
@@ -47,19 +47,22 @@ ev.houses.forEach((h, i) => {
 });
 
 // ---------- caption stamps ----------
-for (const [t, p] of [[ev.cap1, 1], [ev.cap2, 1.2]]) {
-  fx.addMono(I.woodTick(p), t, 0.5);
-  fx.addMono(I.thud(110, 0.07), t, 0.4);
-}
+// build-menu cards: a soft rising music-box note each
+ev.menu.forEach((t, i) => { const mb = I.musicBox(m(['C6', 'E6', 'G6', 'C7'][i]), { decay: 0.8 }); keys.addMono(mb, t, 0.16); verb.addMono(mb, t, 0.12); });
+
+// ---------- voiceover ----------
+const voice = bus();
+for (const v of ev.vo) { const b = MIX.loadAudio(path.join(__dirname, v.file), { at: v.t, length: DURATION }); for (let i = 0; i < N; i++) { voice.L[i] += b.L[i]; voice.R[i] += b.R[i]; } }
+MIX.duck([keys, pad, bass, perc, verb, dly], voice, { depth: 0.6, release: 0.35 });
 function m2f(n) { return 440 * Math.pow(2, (n - 69) / 12); }
 
 // ---------- mix ----------
 const stems = {
-  keys, pad, bass, perc, fx,
+  keys, pad, bass, perc, fx, voice,
   verb: reverb(verb, { room: 0.88, damp: 0.35 }),
   dly: pingpong(dly, BEAT * 0.75, 0.35, 4000),
 };
-const GAIN = { keys: 1.0, pad: 2.4, bass: 0.8, perc: 0.9, fx: 0.9, verb: 1, dly: 1 };
+const GAIN = { voice: 2.4, keys: 1.0, pad: 2.4, bass: 0.8, perc: 0.9, fx: 0.9, verb: 1, dly: 1 };
 const out = path.join(__dirname, 'out');
 const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mix, 30);

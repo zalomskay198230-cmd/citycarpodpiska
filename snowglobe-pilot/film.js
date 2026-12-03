@@ -85,6 +85,10 @@
 
   // ---------- iso house ----------
   const FALL = 0.34;
+  const PALETTES = {
+    cottage: { wallL: '#C9643F', wallR: '#E08359', roofL: '#4E3256', roofR: '#6B4775' },
+    blue: { wallL: '#3F6EAE', wallR: '#5E90D2', roofL: '#2C6A4A', roofR: '#3C8A62' },
+  };
   function house(ctx, t, hs, k) {
     const [x, y0] = iso(hs.lot[0], hs.lot[1]);
     if (t < hs.t - FALL) return;
@@ -95,6 +99,7 @@
     const sx = 1 + 0.18 * sq, sy = 1 - 0.22 * sq;
     G.ellipse(ctx, x, y0 + 4, TW * 0.55 * (0.4 + 0.6 * u), TH * 0.55 * (0.4 + 0.6 * u), { fill: 'rgba(30,40,80,0.25)', lw: 0, seed: 600 + k });
     const lit = t >= hs.light;
+    const P = PALETTES[hs.style] || PALETTES.cottage;
     if (lit) {
       const f = 1 + 0.7 * Math.exp(-(t - hs.light) * 4);
       const gl = ctx.createRadialGradient(x, y0 - 20, 5, x, y0 - 20, 150 * f);
@@ -105,14 +110,14 @@
     const A = TW * 0.7, B = TH * 0.7, Hh = 72, RH = 66;
     const L = [-A, 0], R = [A, 0], F = [0, B];
     const up = (p, h) => [p[0], p[1] - h];
-    G.poly(ctx, [L, F, up(F, Hh), up(L, Hh)], { fill: '#C9643F', lw: 4, seed: 610 + k, hatch: { color: 'rgba(0,0,0,0.12)', gap: 8 } });
-    G.poly(ctx, [F, R, up(R, Hh), up(F, Hh)], { fill: '#E08359', lw: 4, seed: 620 + k });
+    G.poly(ctx, [L, F, up(F, Hh), up(L, Hh)], { fill: P.wallL, lw: 4, seed: 610 + k, hatch: { color: 'rgba(0,0,0,0.12)', gap: 8 } });
+    G.poly(ctx, [F, R, up(R, Hh), up(F, Hh)], { fill: P.wallR, lw: 4, seed: 620 + k });
     G.poly(ctx, [[-A * 0.62, -B * 0.38 + 2], [-A * 0.3, B * 0.08 + 2], [-A * 0.3, B * 0.08 - 36], [-A * 0.62, -B * 0.38 - 36]], { fill: '#6B4A33', lw: 3, seed: 630 + k });
     G.poly(ctx, [[A * 0.22, B * 0.4 - 22], [A * 0.68, -B * 0.08 - 22], [A * 0.68, -B * 0.08 - 48], [A * 0.22, B * 0.4 - 48]], { fill: lit ? '#FFD36E' : '#3A3550', lw: 3, seed: 640 + k });
     const apex = [0, -Hh - RH], e = 8;
     const Le = [L[0] - e, L[1] - Hh], Re = [R[0] + e, R[1] - Hh], Fe = [F[0], F[1] - Hh + e * 0.5];
-    G.poly(ctx, [Le, Fe, apex], { fill: '#4E3256', lw: 4, seed: 650 + k });
-    G.poly(ctx, [Fe, Re, apex], { fill: '#6B4775', lw: 4, seed: 660 + k });
+    G.poly(ctx, [Le, Fe, apex], { fill: P.roofL, lw: 4, seed: 650 + k });
+    G.poly(ctx, [Fe, Re, apex], { fill: P.roofR, lw: 4, seed: 660 + k });
     const cap = (p) => [lerp(apex[0], p[0], 0.55), lerp(apex[1], p[1], 0.55)];
     G.poly(ctx, [cap(Le), cap(Fe), cap(Re), apex], { fill: '#FFFFFF', lw: 3, seed: 670 + k });
     G.rrect(ctx, A * 0.25, -Hh - RH * 0.75, 14, 30, 2, { fill: '#9C4A3A', lw: 3, seed: 680 + k });
@@ -189,7 +194,7 @@
     const pop = ev.houses.filter((h) => t >= h.t).length;
     const last = [...ev.houses].reverse().find((h) => t >= h.t);
     const bump = last ? 1 + 0.25 * Math.exp(-(t - last.t) * 8) : 1;
-    const a = clamp((t - 0.4) / 0.4);
+    const a = clamp((t - 0.4) / 0.4) * (1 - clamp((t - ev.cap2 + 0.2) / 0.2));
     if (a <= 0) return;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(TX, SAFE.y + 290); ctx.scale(bump, bump);
     G.rrect(ctx, -170, -40, 340, 80, 40, { fill: 'rgba(20,24,60,0.85)', stroke: '#7CE38B', lw: 4, seed: 900 });
@@ -206,20 +211,64 @@
       G.text(ctx, 'Город подписчиков', TX, SAFE.y + 100, { size: 96, fam: FONT, color: '#FFFFFF', align: 'center', alpha: a, stroke: '#1A1230', strokeW: 12 });
       G.text(ctx, 'серия 1', TX, SAFE.y + 180, { size: 70, fam: FONT, color: '#FFD36E', align: 'center', alpha: a, stroke: '#1A1230', strokeW: 10 });
     }
-    if (t >= ev.cap1) {
-      const k = 1 + 0.35 * (1 - ease.outBack(clamp((t - ev.cap1) / 0.28), 2));
-      ctx.save(); ctx.translate(TX, SAFE.y + 100); ctx.scale(k, k); ctx.rotate(-0.03);
-      G.text(ctx, 'Каждый подписчик', 0, 0, { size: 96, fam: FONT, color: '#FFFFFF', align: 'center', stroke: '#1A1230', strokeW: 12 });
-      G.text(ctx, '= новый дом', 0, 95, { size: 104, fam: FONT, color: '#FFD36E', align: 'center', stroke: '#1A1230', strokeW: 12 });
+    // voiceover subtitles, one phrase at a time
+    const stampK = (t0) => 1 + 0.3 * (1 - ease.outBack(clamp((t - t0) / 0.25), 2));
+    if (t >= ev.cap1 && t < ev.cap2) {
+      const k = stampK(ev.cap1);
+      ctx.save(); ctx.translate(TX, SAFE.y + 130); ctx.scale(k, k); ctx.rotate(-0.03);
+      G.text(ctx, 'Хочешь свой дом?', 0, 0, { size: 110, fam: FONT, color: '#FFD36E', align: 'center', stroke: '#1A1230', strokeW: 12 });
       ctx.restore();
     }
-    if (t >= ev.cap2) {
-      const k = 1 + 0.3 * (1 - ease.outBack(clamp((t - ev.cap2) / 0.28), 2));
-      ctx.save(); ctx.translate(TX, 1420); ctx.scale(k, k);
-      G.rrect(ctx, -380, -62, 760, 112, 56, { fill: '#C8463D', lw: 6, seed: 300 });
-      G.text(ctx, 'Следующий дом — твой?', 0, 22, { size: 80, fam: FONT, color: '#FFFFFF', align: 'center' });
+    const lines = [
+      { t: ev.cap2, text: 'Подписывайся', size: 92, color: '#FFFFFF' },
+      { t: ev.cap2b, text: 'и напиши в комментах,', size: 76, color: '#FFFFFF' },
+      { t: ev.cap2c, text: 'какой дом построить!', size: 80, color: '#FFD36E' },
+    ];
+    lines.forEach((l, i) => {
+      if (t < l.t) return;
+      const k = stampK(l.t);
+      ctx.save(); ctx.translate(TX, SAFE.y + 90 + i * 92); ctx.scale(k, k);
+      G.text(ctx, l.text, 0, 0, { size: l.size, fam: FONT, color: l.color, align: 'center', stroke: '#1A1230', strokeW: 12 });
       ctx.restore();
+    });
+  }
+
+  // ---------- build menu: the kinds of house you can ask for ----------
+  function icon(ctx, kind, x, y) {
+    if (kind === 'izba') {
+      G.rrect(ctx, x - 40, y - 30, 80, 52, 4, { fill: '#C98A4B', lw: 4, seed: 1101, hatch: { color: 'rgba(80,40,10,0.35)', gap: 9, angle: 0 } });
+      G.poly(ctx, [[x - 52, y - 28], [x + 52, y - 28], [x, y - 72]], { fill: '#8E3B46', lw: 4, seed: 1102 });
+      G.rrect(ctx, x - 12, y - 18, 24, 24, 3, { fill: '#FFD36E', lw: 3, seed: 1103 });
+    } else if (kind === 'iglu') {
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 22, 58, 62, 0, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#F4FAFF'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#2A2320'; ctx.stroke(); ctx.restore();
+      for (const yy of [-2, -22]) G.line(ctx, [[x - 50, y + yy], [x + 50, y + yy]], { color: '#9DB6D6', lw: 3, seed: 1104 + yy });
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 22, 16, 22, 0, Math.PI, 0); ctx.fillStyle = '#3A3550'; ctx.fill(); ctx.restore();
+    } else if (kind === 'zamok') {
+      G.rrect(ctx, x - 30, y - 44, 60, 66, 3, { fill: '#9AA3B5', lw: 4, seed: 1110, hatch: { color: 'rgba(0,0,0,0.15)', gap: 10 } });
+      for (let i = 0; i < 3; i++) G.rrect(ctx, x - 30 + i * 22, y - 56, 16, 14, 2, { fill: '#9AA3B5', lw: 3, seed: 1111 + i });
+      G.line(ctx, [[x, y - 56], [x, y - 86]], { color: '#2A2320', lw: 4, seed: 1115 });
+      G.poly(ctx, [[x, y - 86], [x + 30, y - 78], [x, y - 70]], { fill: '#C8463D', lw: 3, seed: 1116 });
+      G.rrect(ctx, x - 10, y - 4, 20, 26, 8, { fill: '#5A3A28', lw: 3, seed: 1117 });
+    } else {
+      G.text(ctx, '?', x, y + 18, { size: 110, fam: FONT, color: '#7CE38B', align: 'center', stroke: '#123018', strokeW: 8 });
     }
+  }
+  function menu(ctx, t) {
+    if (t < ev.menu[0]) return;
+    const cards = [['izba', 'Изба'], ['iglu', 'Иглу'], ['zamok', 'Замок'], ['own', 'Свой?']];
+    const cw = 190, gap = 16, x0 = TX - (cards.length * cw + (cards.length - 1) * gap) / 2, y = 1405;
+    cards.forEach(([kind, label], i) => {
+      const t0 = ev.menu[i];
+      if (t < t0) return;
+      const p = ease.outBack(clamp((t - t0) / 0.3), 2.4);
+      const x = x0 + i * (cw + gap) + cw / 2;
+      ctx.save(); ctx.translate(x, y + (1 - p) * 60); ctx.scale(p, p);
+      G.rrect(ctx, -cw / 2, -85, cw, 170, 22, { fill: 'rgba(20,24,60,0.9)', stroke: i === 3 ? '#7CE38B' : '#9DB6D6', lw: 4, seed: 1200 + i });
+      icon(ctx, kind, 0, -12);
+      G.text(ctx, label, 0, 66, { size: 40, fam: FONT, color: '#FFFFFF', align: 'center' });
+      ctx.restore();
+    });
   }
 
   Studio.film({
@@ -247,7 +296,9 @@
       if (flash > 0.01) { ctx.fillStyle = `rgba(255,220,150,${flash})`; ctx.fillRect(0, 0, W, H); }
       hud(ctx, t);
       words(ctx, t);
+      menu(ctx, t);
     },
     post: { paper: 0.2, vignette: 0.35, grain: 0.04 },
+    fadeOut: 0.9,
   });
 })();
