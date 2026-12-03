@@ -62,15 +62,16 @@
       { name: '@__.kismat__', t: T(3), light: T(3, 1), lot: [2, 2], style: 'cottage' },
       { name: '@cristian___xa', t: T(4), light: T(4, 1), lot: [5, 2], style: 'blue' },
     ],
-    // voiceover (RHVoice "anna", rendered to voice/*.wav); phrase times measured from the wav pauses
+    // voiceover: the user's own recording (voice/user-voice.mp3), cut into two lines at its pauses.
+    // Line 2 starts right after line 1 so the longer read still ends before the fade.
     vo: [
-      { t: T(5), file: 'voice/l1.wav', text: 'Хочешь свой дом?' },
-      { t: T(5, 2), file: 'voice/l2.wav', text: 'Подписывайся, и напиши в комментариях, какой дом тебе построить!' },
+      { t: T(5), file: 'voice/user-l1.wav', text: 'Хочешь свой дом?' },
+      { t: T(5) + 1.15, file: 'voice/user-l2.wav', text: 'Подписывайся, и напиши в комментариях, какой дом тебе построить!' },
     ],
     cap1: T(5), // "Хочешь свой дом?"
-    cap2: T(5, 2), // "Подпишись" ...
-    cap2b: T(5, 2) + 0.99, // "...и напиши в комментах,"
-    cap2c: T(5, 2) + 2.45, // "...какой дом построить?"
+    cap2: T(5) + 1.15 + 0.05, // "Подписывайся" (phrase starts 0.05s into line 2)
+    cap2b: T(5) + 1.15 + 1.23, // "...и напиши в комментах,"
+    cap2c: T(5) + 1.15 + 2.78, // "...какой дом построить!"
     menu: [0, 1, 2, 3].map((b) => T(6, b)), // build-menu cards pop in, one per beat
     end: T(7),
   };

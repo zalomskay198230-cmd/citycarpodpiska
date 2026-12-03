@@ -62,7 +62,7 @@ const stems = {
   verb: reverb(verb, { room: 0.88, damp: 0.35 }),
   dly: pingpong(dly, BEAT * 0.75, 0.35, 4000),
 };
-const GAIN = { voice: 2.4, keys: 1.0, pad: 2.4, bass: 0.8, perc: 0.9, fx: 0.9, verb: 1, dly: 1 };
+const GAIN = { voice: 1.9, keys: 1.0, pad: 2.4, bass: 0.8, perc: 0.9, fx: 0.9, verb: 1, dly: 1 };
 const out = path.join(__dirname, 'out');
 const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mix, 30);
