@@ -22,11 +22,11 @@
     custom: 3, // first ordered house, right as the new land settles
     tower: 10, // the 500-storey tower starts growing
     hit: 11, // ...and hits the glass
-    wave: 12, // everyone else moves in
-    cta: 13, // call to action
-    end: 15,
+    wave: 12, // everyone else moves in, one by one, twice as fast
+    cta: 15, // call to action
+    end: 18,
   };
-  const DURATION = T(B.end) + 4.0; // the voiceover's last line and laugh end ~T(B.end)+2.8
+  const DURATION = T(B.end) + 1.8; // the voiceover's last line and laugh end ~T(B.end)+2.8
 
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' },
@@ -39,20 +39,20 @@
     [0, 0, 4, 'F'], [1, 0, 4, 'Dm'], [2, 0, 4, 'Bb'], [3, 0, 4, 'C'],
     [4, 0, 4, 'F'], [5, 0, 4, 'Dm'], [6, 0, 4, 'Bb'], [7, 0, 4, 'C'],
     [8, 0, 4, 'F'], [9, 0, 4, 'Dm'], [10, 0, 4, 'Gm'], [11, 0, 4, 'C'],
-    [12, 0, 4, 'F'], [13, 0, 2, 'Bb'], [13, 2, 2, 'C'], [14, 0, 2, 'Dm'], [14, 2, 2, 'C'], [15, 0, 4, 'Fmaj9'],
+    [12, 0, 4, 'F'], [13, 0, 4, 'Dm'], [14, 0, 4, 'Bb'], [15, 0, 4, 'F'], [16, 0, 2, 'Bb'], [16, 2, 2, 'C'], [17, 0, 2, 'Dm'], [17, 2, 2, 'C'], [18, 0, 4, 'Fmaj9'],
   ]);
 
   // music-box lullaby (8th grid: [note, start8th, dur8ths]) — intro and outro only; the houses are the melody in between
   const TUNE = {
     0: [['C6', 0, 2], ['A5', 2, 1], ['C6', 3, 1], ['F6', 4, 3], ['E6', 7, 1]],
     1: [['D6', 0, 2], ['A5', 2, 1], ['D6', 3, 1], ['F6', 4, 2], ['E6', 6, 1], ['D6', 7, 1]],
-    13: [['F6', 0, 2], ['E6', 2, 1], ['C6', 3, 1], ['A5', 4, 2], ['C6', 6, 2]],
-    14: [['D6', 0, 2], ['F6', 2, 2], ['E6', 4, 2], ['G6', 6, 2]],
+    16: [['F6', 0, 2], ['E6', 2, 1], ['C6', 3, 1], ['A5', 4, 2], ['C6', 6, 2]],
+    17: [['D6', 0, 2], ['F6', 2, 2], ['E6', 4, 2], ['G6', 6, 2]],
   };
   const musicbox = [
     ...placeBar(clock, TUNE[0], 0), ...placeBar(clock, TUNE[1], 1),
-    ...placeBar(clock, TUNE[13], 13), ...placeBar(clock, TUNE[14], 14),
-    { t: T(15), dur: 2, midi: m('F6') },
+    ...placeBar(clock, TUNE[16], 16), ...placeBar(clock, TUNE[17], 17),
+    { t: T(18), dur: 2, midi: m('F6') },
   ];
 
   // ---------- the map: 16x16; the episode-2 town (10x10) sits in the middle at offset 3 ----------
@@ -127,6 +127,7 @@
   const ang = ([i, j]) => Math.atan2((i + j) - 2 * C, ((i - j) * 2)); // screen angle around the centre
   customLots.sort((a, b) => ang(a) - ang(b));
   const plainLots = plain.map(() => pick());
+  plainLots.sort((a, b) => ang(a) - ang(b)); // the camera tours the outer ring
   const spare = cands.filter((p) => !taken.has(key(...p)) && !near(...p)).slice(0, 14); // free "+" lots for the call to action
 
   const t0 = T(B.custom);
@@ -135,9 +136,9 @@
     ...custom.map(([name, style], k) => ({ name, style, kind: 'custom', lot: customLots[k], t: t0 + k * BEAT, light: t0 + k * BEAT + BEAT / 2 })),
     { name: tower[0], style: 'tower', kind: 'tower', lot: towerLot, t: T(B.tower), light: T(B.hit), grow: [T(B.tower), T(B.hit)] },
     // everyone else: a fast wave from the middle outwards
-    ...plain.map((name, k) => ({ name, style: 'plain', kind: 'plain', lot: plainLots[k], t: T(B.wave) + k * 0.11, light: 0 })),
+    ...plain.map((name, k) => ({ name, style: 'plain', kind: 'plain', lot: plainLots[k], t: T(B.wave) + k * BEAT / 2, light: 0 })),
   ];
-  houses.forEach((h) => { if (h.kind === 'plain') h.light = h.t + 0.12; });
+  houses.forEach((h) => { if (h.kind === 'plain') h.light = h.t + 0.15; });
 
   const ev = {
     houses,

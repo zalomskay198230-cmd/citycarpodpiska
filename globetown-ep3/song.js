@@ -19,7 +19,7 @@ for (const c of sc.chords) {
 }
 
 // ---------- pizzicato bass on beats 1 and 3 (from bar 2) ----------
-clock.eachStep(2, 15, 4, (t, b, s) => {
+clock.eachStep(2, 18, 4, (t, b, s) => {
   if (s % 2) return;
   const c = sc.chordAt(t);
   if (c) bass.addMono(I.pizz(c.bass + 12 + (s === 2 ? 7 : 0)), t, 0.5);
@@ -30,7 +30,7 @@ bass.addMono(I.pizz(m('F2')), ev.end, 0.5);
 for (const n of sc.musicbox) { const mb = I.musicBox(n.midi); keys.addMono(mb, n.t, 0.2); verb.addMono(mb, n.t, 0.2); dly.addMono(mb, n.t, 0.07); }
 
 // soft brushed shaker groove while the town is being built
-clock.eachStep(3, 15, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
+clock.eachStep(3, 18, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 
 // ---------- the map grows: a low swell and a sparkle per ring ----------
 fx.addMono(I.noiseSweep(1.6, 300, 2500, { q: 0.8, pink: true }), ev.expand, 0.18);
@@ -57,7 +57,12 @@ fx.addMono(I.ting(m('E7'), { gap: 0.02 }), ev.hit, 0.6);
 fx.addMono(I.noiseSweep(0.5, 9000, 3000, { q: 2 }), ev.hit + 0.02, 0.15); // glass crackle
 
 // ---------- everyone else: a quick rising run of pops ----------
-ev.houses.filter((h) => h.kind === 'plain').forEach((h, i) => fx.addMono(I.pop(700 + i * 45), h.t, 0.28, (i % 2 ? 0.35 : -0.35)));
+const RUN = ['C6', 'D6', 'F6', 'G6', 'A6', 'G6', 'F6', 'D6'];
+ev.houses.filter((h) => h.kind === 'plain').forEach((h, i) => {
+  const pan = i % 2 ? 0.3 : -0.3;
+  fx.addMono(I.thud(130, 0.08), h.t, 0.4); fx.addMono(I.pop(900 + (i % 8) * 90), h.t, 0.25, pan);
+  const mb = I.musicBox(m(RUN[i % RUN.length]), { decay: 0.6 }); keys.addMono(mb, h.t, 0.16); verb.addMono(mb, h.t, 0.1);
+});
 
 // ---------- call to action: menu-free, a soft rising arpeggio under the captions ----------
 ev.menu.forEach((t, i) => { const mb = I.musicBox(m(['C6', 'E6', 'G6', 'C7'][i]), { decay: 0.8 }); keys.addMono(mb, t, 0.12); verb.addMono(mb, t, 0.1); });
