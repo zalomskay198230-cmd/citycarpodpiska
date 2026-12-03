@@ -166,7 +166,7 @@
   const houseNotes = houses.filter((h) => h.kind === 'custom').map((h, k) => ({ t: h.t, midi: m(PENTA[k % PENTA.length]) }));
 
   const markers = { expand: ev.expand, wave: ev.wave, end: ev.end, hit: { t: ev.hit, sync: 'av' }, cta: ev.cta };
-  houses.filter((h) => h.kind === 'custom').forEach((h, k) => { if (k % 9 === 0) markers['house' + (k + 1)] = { t: h.t, sync: 'av' }; });
+  houses.filter((h) => h.kind === 'custom').forEach((h, k) => { if (k % 9 === 0) markers['house' + (k + 1)] = h.t; // name only: the camera is gliding, so the picture has no single cut to measure });
 
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, O, ROWS, COLS, inOld, isRoad, decor, trees, spare, ev, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
