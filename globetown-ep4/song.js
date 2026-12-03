@@ -19,7 +19,7 @@ for (const c of sc.chords) {
 }
 
 // ---------- pizzicato bass on beats 1 and 3 (from bar 2) ----------
-clock.eachStep(2, 19, 4, (t, b, s) => {
+clock.eachStep(2, 20, 4, (t, b, s) => {
   if (s % 2) return;
   const c = sc.chordAt(t);
   if (c) bass.addMono(I.pizz(c.bass + 12 + (s === 2 ? 7 : 0)), t, 0.5);
@@ -30,7 +30,7 @@ bass.addMono(I.pizz(m('F2')), ev.end, 0.5);
 for (const n of sc.musicbox) { const mb = I.musicBox(n.midi); keys.addMono(mb, n.t, 0.2); verb.addMono(mb, n.t, 0.2); dly.addMono(mb, n.t, 0.07); }
 
 // soft brushed shaker groove while the town is being built
-clock.eachStep(3, 19, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
+clock.eachStep(3, 20, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 // a soft kick on every beat while the houses fly in: the build has a pulse
 clock.eachStep(4, 19, 4, (t) => perc.addMono(I.thud(70, 0.12), t, 0.35));
 

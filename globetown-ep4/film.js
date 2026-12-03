@@ -982,7 +982,7 @@
     if (t >= ev.midCap && t < ev.plain0 + 2.2) {
       const out = 1 - clamp((t - ev.plain0 - 1.8) / 0.4);
       stamp('А теперь — все остальные!', ev.midCap, SAFE.y + 130, 72, '#FFFFFF', -0.02, out);
-      if (t >= ev.plain0 - 0.3) stamp('Погнали!', ev.plain0 - 0.3, SAFE.y + 220, 96, '#7CE38B', 0.03, out);
+      if (t >= ev.pognali) stamp('Погнали!', ev.pognali, SAFE.y + 220, 96, '#7CE38B', 0.03, out);
     }
     if (t >= ev.cap1 && t < ev.cap2) stamp('Не нашёл свой дом?', ev.cap1, SAFE.y + 130, 90, '#FFD36E');
     [{ t: ev.cap2, text: 'Подписывайся', size: 92, color: '#FFFFFF' }, { t: ev.cap2b, text: 'и пиши в комментах,', size: 76, color: '#FFFFFF' }, { t: ev.cap2c, text: 'какой дом построить!', size: 80, color: '#FFD36E' }, { t: ev.cap3, text: 'До встречи в 5 серии!', size: 72, color: '#7CE38B' }]

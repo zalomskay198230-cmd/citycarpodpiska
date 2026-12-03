@@ -22,10 +22,10 @@
   const VO = { intro: 0.2, mid: null, cta: null }; // mid / cta are set from the timeline below
 
   // ---------- timeline (bars) ----------
-  const B = { expand: 2, chick: 3.25, custom: 4.25, plain: 13.25, cta: 19, end: 22 };
+  const B = { expand: 1.6, chick: 3.5, custom: 4.5, plain: 13.5, cta: 19.25, end: 23 };
   const nCustom = 68;
   const tCustom0 = T(B.custom), tPlain0 = T(B.plain);
-  const DURATION = T(B.end) + 1.2;
+  const DURATION = T(B.end) + 0.6; // the call to action and its laugh end ~T(B.end)-0.8
 
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' },
@@ -35,20 +35,20 @@
     Gm: { notes: ['Bb3', 'D4', 'G4'], bass: 'G1' },
     Fmaj9: { notes: ['A3', 'C4', 'E4', 'G4'], bass: 'F1' },
   }, [
-    ...Array.from({ length: 22 }, (_, b) => [b, 0, 4, ['F', 'Dm', 'Bb', 'C'][b % 4]]),
-    [22, 0, 4, 'Fmaj9'],
+    ...Array.from({ length: 23 }, (_, b) => [b, 0, 4, ['F', 'Dm', 'Bb', 'C'][b % 4]]),
+    [23, 0, 4, 'Fmaj9'],
   ]);
 
   const TUNE = {
     0: [['C6', 0, 2], ['A5', 2, 1], ['C6', 3, 1], ['F6', 4, 3], ['E6', 7, 1]],
     1: [['D6', 0, 2], ['A5', 2, 1], ['D6', 3, 1], ['F6', 4, 2], ['E6', 6, 1], ['D6', 7, 1]],
-    20: [['F6', 0, 2], ['E6', 2, 1], ['C6', 3, 1], ['A5', 4, 2], ['C6', 6, 2]],
-    21: [['D6', 0, 2], ['F6', 2, 2], ['E6', 4, 2], ['G6', 6, 2]],
+    21: [['F6', 0, 2], ['E6', 2, 1], ['C6', 3, 1], ['A5', 4, 2], ['C6', 6, 2]],
+    22: [['D6', 0, 2], ['F6', 2, 2], ['E6', 4, 2], ['G6', 6, 2]],
   };
   const musicbox = [
     ...placeBar(clock, TUNE[0], 0), ...placeBar(clock, TUNE[1], 1),
-    ...placeBar(clock, TUNE[20], 20), ...placeBar(clock, TUNE[21], 21),
-    { t: T(22), dur: 2, midi: m('F6') },
+    ...placeBar(clock, TUNE[21], 21), ...placeBar(clock, TUNE[22], 22),
+    { t: T(23), dur: 2, midi: m('F6') },
   ];
 
   // ---------- the map: 40x40; the episode-3 town (24x24) sits in the middle at offset 8 ----------
@@ -133,7 +133,7 @@
   ];
   const lastPlain = houses[houses.length - 1].t;
 
-  VO.mid = tPlain0 - 2.1;
+  VO.mid = tPlain0 - 2.15; // «Погнали!» lands on the first ordinary house
   VO.cta = T(B.cta);
   const ev = {
     houses,
@@ -150,13 +150,14 @@
       { t: VO.cta, file: 'voice/ep4-cta.wav', text: 'Не нашёл свой дом? Подписывайся и пиши в комментариях, какой дом тебе построить! До встречи в следующей серии!' },
     ],
     // captions (seconds); tuned to the recording once it arrives
-    intro: [0.25, 1.4, 3.0, T(B.chick) - 1.2],
-    midCap: VO.mid + 0.1,
-    cap1: T(B.cta) + 0.1,
-    cap2: T(B.cta) + 1.6,
-    cap2b: T(B.cta) + 2.6,
-    cap2c: T(B.cta) + 3.7,
-    cap3: T(B.cta) + 5.2,
+    intro: [VO.intro + 0.5, VO.intro + 1.8, VO.intro + 3.5, VO.intro + 6.0], // «Сто-о-оп» / «Нас уже ТРИСТА?!» / «Городу снова тесно!» / «И первым заезжает...»
+    midCap: VO.mid + 0.15, // «А теперь — ВСЕ остальные!»
+    pognali: VO.mid + 2.15,
+    cap1: T(B.cta) + 0.2, // «Не нашёл свой дом?»
+    cap2: T(B.cta) + 1.45, // «Подписывайся
+    cap2b: T(B.cta) + 2.4, // и пиши в комментариях,
+    cap2c: T(B.cta) + 3.45, // КАКОЙ дом тебе построить!»
+    cap3: T(B.cta) + 5.35, // «До встречи в следующей серии!»
     menu: [0, 1, 2, 3].map((b) => T(B.cta + 1, b)),
   };
   const PENTA = ['C6', 'D6', 'F6', 'G6', 'A6', 'C7', 'A6', 'G6', 'F6', 'D6'];
