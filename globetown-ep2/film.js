@@ -9,17 +9,19 @@
   const FONT = 'Caveat';
 
   // ---------- iso grid ----------
-  const N = 7, TW = 70, TH = 35, DEPTH = 50; // half tile width / height, island thickness
-  const OX = 540, OY = 980;
-  const iso = (i, j) => [OX + (i - j) * TW, OY + (i + j - 6) * TH];
+  const N = S.N, TW = 50, TH = 25, DEPTH = 36; // half tile width / height, island thickness
+  const TW0 = 70, TH0 = 35, K = TW / TW0; // houses, trees and props are drawn at the 70px design size, scaled by K
+  const OX = 540, OY = 1010;
+  const iso = (i, j) => [OX + (i - j) * TW, OY + (i + j - (N - 1)) * TH];
+  const scaled = (ctx, x, y, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(K, K); ctx.translate(-x, -y); fn(); ctx.restore(); };
   const onIsland = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
   const key = (i, j) => i + ',' + j;
   const LOTS = new Set(S.lots.map(([i, j]) => key(i, j)));
-  const isRoad = (i, j) => j === 3;
+  const isRoad = S.isRoad;
   const TILES = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (onIsland(i, j)) TILES.push([i, j]);
   TILES.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[0] - b[0]);
-  const TREES = TILES.filter(([i, j]) => !isRoad(i, j) && !LOTS.has(key(i, j)) && !(i === 6 && j === 6) && !(i === S.decor.bigTree[0] && j === S.decor.bigTree[1]) && !(i === S.decor.snowman[0] && j === S.decor.snowman[1]) && (i === 0 || j === 0 || i === N - 1 || j === N - 1 ? U.hash(i, j, 7) > 0.3 : U.hash(i, j, 7) > 0.75));
+  const TREES = TILES.filter(([i, j]) => !isRoad(i, j) && !LOTS.has(key(i, j)) && !(i === S.decor.sign[0] && j === S.decor.sign[1]) && !(i === S.decor.bigTree[0] && j === S.decor.bigTree[1]) && !(i === S.decor.snowman[0] && j === S.decor.snowman[1]) && (i === 0 || j === 0 || i === N - 1 || j === N - 1 ? U.hash(i, j, 7) > 0.35 : U.hash(i, j, 7) > 0.8));
 
   const diamond = (x, y, s = 1) => [[x, y - TH * s], [x + TW * s, y], [x, y + TH * s], [x - TW * s, y]];
 
@@ -46,15 +48,106 @@
 
   // ---------- island ----------
   function island(ctx) {
-    G.ellipse(ctx, OX, OY + 6 * TH + 120, 360, 40, { fill: 'rgba(0,0,0,0.25)', lw: 0, seed: 1 }); // it floats
+    G.ellipse(ctx, OX, OY + (N - 1) * TH + 110, 470, 44, { fill: 'rgba(0,0,0,0.25)', lw: 0, seed: 1 }); // it floats
     for (const [i, j] of TILES) {
       const [x, y] = iso(i, j);
       if (!onIsland(i, j + 1)) G.poly(ctx, [[x - TW, y], [x, y + TH], [x, y + TH + DEPTH], [x - TW, y + DEPTH]], { fill: '#6B4A6E', lw: 4, seed: 10 + i * 7 + j, hatch: { color: 'rgba(0,0,0,0.15)', gap: 9 } });
       if (!onIsland(i + 1, j)) G.poly(ctx, [[x, y + TH], [x + TW, y], [x + TW, y + DEPTH], [x, y + TH + DEPTH]], { fill: '#4E3552', lw: 4, seed: 60 + i * 7 + j, hatch: { color: 'rgba(0,0,0,0.2)', gap: 9 } });
       const road = isRoad(i, j);
-      G.poly(ctx, diamond(x, y), { fill: road ? '#B9C4DA' : (i + j) % 2 ? '#F3F7FD' : '#E6EEF8', lw: 3, seed: 120 + i * 7 + j, stroke: 'rgba(60,70,110,0.35)' });
-      if (road) G.line(ctx, [[x - TW * 0.45, y - TH * 0.45], [x - TW * 0.15, y - TH * 0.15]], { color: '#FFFFFF', lw: 5, seed: 170 + i });
+      G.poly(ctx, diamond(x, y), { fill: road ? '#5C6380' : (i + j) % 2 ? '#F3F7FD' : '#E6EEF8', lw: 2, seed: 120 + i * 11 + j, stroke: road ? 'rgba(30,30,50,0.6)' : 'rgba(60,70,110,0.3)' });
+      if (road) roadMarks(ctx, i, j);
     }
+  }
+
+  const isoF = (fi, fj) => [OX + (fi - fj) * TW, OY + (fi + fj - (N - 1)) * TH];
+  function roadMarks(ctx, i, j) {
+    const alongI = j === 3 || j === 7, alongJ = i === 5;
+    if (alongI && alongJ) return; // crossroads: plain asphalt
+    // snowy curbs on both sides, a dashed centre line
+    if (alongI) {
+      for (const e of [-0.5, 0.5]) G.line(ctx, [isoF(i - 0.5, j + e), isoF(i + 0.5, j + e)], { color: '#C9D3E6', lw: 4, seed: 180 + i * 3 + j });
+      G.line(ctx, [isoF(i - 0.2, j), isoF(i + 0.2, j)], { color: '#F2E39A', lw: 3, seed: 190 + i });
+    } else {
+      for (const e of [-0.5, 0.5]) G.line(ctx, [isoF(i + e, j - 0.5), isoF(i + e, j + 0.5)], { color: '#C9D3E6', lw: 4, seed: 200 + j * 3 + i });
+      G.line(ctx, [isoF(i, j - 0.2), isoF(i, j + 0.2)], { color: '#F2E39A', lw: 3, seed: 210 + j });
+    }
+  }
+
+  // ---------- traffic: cars with headlights, people on the sidewalks, street lamps ----------
+  const CARS = [
+    { road: 3, axis: 'i', dir: 1, speed: 1.1, phase: 0, color: '#C8463D' },
+    { road: 3, axis: 'i', dir: -1, speed: 0.9, phase: 5, color: '#6FB6FF' },
+    { road: 7, axis: 'i', dir: 1, speed: 1.0, phase: 7, color: '#FFD36E' },
+    { road: 7, axis: 'i', dir: -1, speed: 1.25, phase: 2, color: '#7CE38B' },
+    { road: 5, axis: 'j', dir: 1, speed: 0.85, phase: 3, color: '#F4F4F4' },
+    { road: 5, axis: 'j', dir: -1, speed: 1.05, phase: 9, color: '#FF8AD8' },
+  ];
+  const PEOPLE = Array.from({ length: 10 }, (_, n) => ({
+    road: [3, 7, 5][n % 3], axis: n % 3 === 2 ? 'j' : 'i', side: U.hash(n, 51) > 0.5 ? 0.44 : -0.44,
+    dir: U.hash(n, 52) > 0.5 ? 1 : -1, speed: 0.28 + U.hash(n, 53) * 0.2, phase: U.hash(n, 54) * 12,
+    coat: ['#C8463D', '#3F6EAE', '#7CE38B', '#FFD36E', '#8E4A78', '#E0703E'][n % 6], hat: ['#FFFFFF', '#C8463D', '#2F7A5A'][n % 3],
+  }));
+  const along = (o, t) => { // position along a road, looping on and off the map
+    const L = N + 2, s0 = ((t * o.speed + o.phase) % L + L) % L - 1;
+    return o.dir > 0 ? s0 : N - 1 - s0;
+  };
+  const posOf = (o, s, lane) => (o.axis === 'i' ? [s, o.road + lane] : [o.road + lane, s]);
+  const edgeFade = (s) => clamp((s + 0.6) / 0.5) * clamp((N - 0.4 - s) / 0.5);
+  function isoBox(ctx, cx, cy, u0, u1, v0, v1, z0, z1, col, seed) {
+    const Q = (u, v, z) => [cx + (u - v) * TW, cy + (u + v) * TH - z];
+    G.poly(ctx, [Q(u0, v1, z0), Q(u1, v1, z0), Q(u1, v1, z1), Q(u0, v1, z1)], { fill: G.tint(col, -0.2), lw: 2, seed });
+    G.poly(ctx, [Q(u1, v1, z0), Q(u1, v0, z0), Q(u1, v0, z1), Q(u1, v1, z1)], { fill: col, lw: 2, seed: seed + 1 });
+    G.poly(ctx, [Q(u0, v0, z1), Q(u1, v0, z1), Q(u1, v1, z1), Q(u0, v1, z1)], { fill: G.tint(col, 0.25), lw: 2, seed: seed + 2 });
+    return Q;
+  }
+  function car(ctx, t, o, n) {
+    const s = along(o, t), f = edgeFade(s);
+    if (f <= 0) return;
+    const [fi, fj] = posOf(o, s, o.dir > 0 ? 0.2 : -0.2), [cx, cy] = isoF(fi, fj);
+    ctx.save(); ctx.globalAlpha = f;
+    // headlight beams on the road ahead
+    const fwd = o.axis === 'i' ? [TW * o.dir, TH * o.dir] : [-TW * o.dir, TH * o.dir];
+    const hx = cx + fwd[0] * 0.75, hy = cy + fwd[1] * 0.75;
+    const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, 34); g.addColorStop(0, 'rgba(255,240,180,0.55)'); g.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = g; ctx.fillRect(hx - 34, hy - 34, 68, 68);
+    const L = 0.3, Wd = 0.15;
+    const box = (a0, a1, b0, b1, z0, z1, col, sd) => (o.axis === 'i' ? isoBox(ctx, cx, cy, a0, a1, b0, b1, z0, z1, col, sd) : isoBox(ctx, cx, cy, b0, b1, a0, a1, z0, z1, col, sd));
+    box(-L, L, -Wd, Wd, 2, 11, o.color, 3000 + n * 10);
+    box(-L * 0.45 * o.dir - 0.1, -L * 0.45 * o.dir + 0.1 + 0.02, -Wd * 0.85, Wd * 0.85, 11, 19, '#BFE3FF', 3005 + n * 10);
+    // headlights / tail lights
+    for (const side of [-1, 1]) {
+      const fp = o.axis === 'i' ? isoF(fi + L * o.dir, fj + side * 0.09) : isoF(fi + side * 0.09, fj + L * o.dir);
+      const bp = o.axis === 'i' ? isoF(fi - L * o.dir, fj + side * 0.09) : isoF(fi + side * 0.09, fj - L * o.dir);
+      ctx.fillStyle = '#FFF4C2'; ctx.beginPath(); ctx.arc(fp[0], fp[1] - 7, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FF4B4B'; ctx.beginPath(); ctx.arc(bp[0], bp[1] - 7, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function person(ctx, t, o, n) {
+    const s = along(o, t), f = edgeFade(s);
+    if (f <= 0) return;
+    const [fi, fj] = posOf(o, s, o.side), [x, y] = isoF(fi, fj);
+    const ph = t * 9 + n, bob = Math.abs(Math.sin(ph)) * 1.6, sw = Math.sin(ph) * 3;
+    ctx.save(); ctx.globalAlpha = f;
+    G.ellipse(ctx, x, y + 1, 6, 2.5, { fill: 'rgba(20,25,60,0.3)', lw: 0, seed: 3100 + n });
+    G.line(ctx, [[x - 2, y - 8], [x - 2 + sw, y]], { color: '#2A2320', lw: 2.5, seed: 3110 + n });
+    G.line(ctx, [[x + 2, y - 8], [x + 2 - sw, y]], { color: '#2A2320', lw: 2.5, seed: 3120 + n });
+    G.rrect(ctx, x - 5, y - 20 - bob, 10, 13, 4, { fill: o.coat, lw: 2, seed: 3130 + n });
+    G.ellipse(ctx, x, y - 25 - bob, 4.2, 4.2, { fill: '#F2C9A0', lw: 2, seed: 3140 + n });
+    G.ellipse(ctx, x, y - 28 - bob, 4.4, 2.6, { fill: o.hat, lw: 1.5, seed: 3150 + n });
+    ctx.restore();
+  }
+  const LAMPS = [];
+  for (const i of [1, 3, 7, 9]) { LAMPS.push([i, 3 - 0.5]); LAMPS.push([i, 7 + 0.5]); }
+  for (const j of [1, 5, 9]) LAMPS.push([5 + 0.5, j]);
+  function lamp(ctx, fi, fj, n) {
+    const [x, y] = isoF(fi, fj);
+    const g = ctx.createRadialGradient(x, y - 34, 2, x, y - 34, 30); g.addColorStop(0, 'rgba(255,214,130,0.6)'); g.addColorStop(1, 'rgba(255,214,130,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 30, y - 64, 60, 60);
+    const pool = ctx.createRadialGradient(x, y, 2, x, y, 26); pool.addColorStop(0, 'rgba(255,214,130,0.35)'); pool.addColorStop(1, 'rgba(255,214,130,0)');
+    ctx.fillStyle = pool; ctx.beginPath(); ctx.ellipse(x, y, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
+    G.line(ctx, [[x, y], [x, y - 32]], { color: '#2A2D40', lw: 3, seed: 3200 + n });
+    G.ellipse(ctx, x, y - 34, 4.5, 4.5, { fill: '#FFE7A8', lw: 2, seed: 3210 + n });
   }
 
   function lotMarker(ctx, t, i, j, k) {
@@ -62,7 +155,7 @@
     const p = 0.5 + 0.5 * Math.sin(t * 4 + k);
     ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(80,140,220,${0.5 + 0.3 * p})`;
     G.path(ctx, diamond(x, y, 0.78), true); ctx.stroke(); ctx.restore();
-    G.decor(() => G.text(ctx, '+', x, y + 12, { size: 40, fam: 'Inter', weight: 800, color: `rgba(80,140,220,${0.55 + 0.3 * p})`, align: 'center', boil: 0 }));
+    G.decor(() => G.text(ctx, '+', x, y + 9, { size: 28, fam: 'Inter', weight: 800, color: `rgba(80,140,220,${0.55 + 0.3 * p})`, align: 'center', boil: 0 }));
   }
 
   function tree(ctx, x, y, s, seed) {
@@ -131,7 +224,7 @@
   }
 
   function sign(ctx) {
-    const [x, y] = iso(6, 6);
+    const [x, y] = iso(...S.decor.sign);
     G.rrect(ctx, x - 58, y - 70, 8, 72, 2, { fill: '#5A3A28', lw: 3, seed: 501 });
     G.rrect(ctx, x + 50, y - 70, 8, 72, 2, { fill: '#5A3A28', lw: 3, seed: 502 });
     G.rrect(ctx, x - 80, y - 98, 160, 46, 8, { fill: '#B8432F', lw: 4, seed: 503 });
@@ -172,7 +265,7 @@
   // ---------- houses: every resident gets their own architecture ----------
   // P(u, v, z): a point in the lot's own iso space (u along i, v along j, tile = -0.5..0.5), z = height in px
   const FS = 1.28; // houses fill more of their lot
-  const P = (u, v, z = 0) => [(u - v) * TW * FS, (u + v) * TH * FS - z];
+  const P = (u, v, z = 0) => [(u - v) * TW0 * FS, (u + v) * TH0 * FS - z];
   const quad = (a, b, c, d) => [a, b, c, d];
   const LIT = '#FFD36E', DARK = '#3A3550', INK = '#2A2320';
   function win(ctx, pts, lit, seed, cross = true) {
@@ -310,16 +403,16 @@
     const a = t - hs.t;
     const sq = a >= 0 ? Math.exp(-a * 9) * Math.cos(a * 30) : 0; // ...and squashes on the downbeat
     const sx = 1 + 0.18 * sq, sy = 1 - 0.22 * sq;
-    G.ellipse(ctx, x, y0 + 4, TW * 0.6 * (0.4 + 0.6 * u), TH * 0.6 * (0.4 + 0.6 * u), { fill: 'rgba(30,40,80,0.25)', lw: 0, seed: 600 + k });
+    G.ellipse(ctx, x, y0 + 3, TW * 0.8 * (0.4 + 0.6 * u), TH * 0.8 * (0.4 + 0.6 * u), { fill: 'rgba(30,40,80,0.25)', lw: 0, seed: 600 + k });
     const lit = t >= hs.light;
     if (lit) {
       const f = 1 + 0.7 * Math.exp(-(t - hs.light) * 4);
-      const gl = ctx.createRadialGradient(x, y0 - 20, 5, x, y0 - 20, 150 * f);
+      const gl = ctx.createRadialGradient(x, y0 - 14, 5, x, y0 - 14, 110 * f);
       gl.addColorStop(0, 'rgba(255,196,110,0.5)'); gl.addColorStop(1, 'rgba(255,196,110,0)');
       ctx.fillStyle = gl; ctx.fillRect(x - 220, y0 - 240, 440, 440);
     }
-    ctx.save(); ctx.translate(x, y0 + dy); ctx.scale(sx, sy);
-    if (hs.style === 'igloo') igloo(ctx, t, hs, k, lit, TW * 0.7, TH * 0.7);
+    ctx.save(); ctx.translate(x, y0 + dy); ctx.scale(sx * K, sy * K);
+    if (hs.style === 'igloo') igloo(ctx, t, hs, k, lit, TW0 * 0.7, TH0 * 0.7);
     else {
       const d = DESIGNS[hs.style](ctx, t, k, lit);
       if (lit) {
@@ -337,9 +430,9 @@
   function puff(ctx, a, x, y0) {
     if (a >= 0 && a < 0.55) { // landing puff
       for (let i = 0; i < 12; i++) {
-        const ang = (i / 12) * Math.PI * 2, d = 30 + a * 170;
+        const ang = (i / 12) * Math.PI * 2, d = (30 + a * 170) * K;
         ctx.fillStyle = `rgba(255,255,255,${1 - a / 0.55})`;
-        ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y0 + Math.sin(ang) * d * 0.5, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y0 + Math.sin(ang) * d * 0.5, 9 * K, 0, Math.PI * 2); ctx.fill();
       }
     }
   }
@@ -351,15 +444,15 @@
       const a = t - hs.t;
       if (a >= 0 && a < 1.3) {
         const al = a < 0.9 ? 1 : 1 - (a - 0.9) / 0.4;
-        G.text(ctx, '+1 житель', x, y0 - (TAGH[hs.style] || 160) - 70 - a * 60, { size: 46, fam: FONT, color: '#7CE38B', align: 'center', alpha: al, stroke: '#123018', strokeW: 9 });
+        G.text(ctx, '+1 житель', x, y0 - ((TAGH[hs.style] || 160) + 70) * K - a * 50, { size: 40, fam: FONT, color: '#7CE38B', align: 'center', alpha: al, stroke: '#123018', strokeW: 9 });
       }
       const p = clamp((t - hs.light) / 0.25);
       if (p > 0) {
-        const size = 28, tw = G.measure(ctx, hs.name, size, FONT);
-        const yy = y0 - (TAGH[hs.style] || 160) + 10 * (1 - ease.outBack(p, 2));
+        const size = 24, tw = G.measure(ctx, hs.name, size, FONT);
+        const yy = y0 - (TAGH[hs.style] || 160) * K + 10 * (1 - ease.outBack(p, 2));
         ctx.save(); ctx.globalAlpha = p;
-        G.rrect(ctx, x - tw / 2 - 14, yy - 30, tw + 28, 44, 22, { fill: '#FFFFFF', lw: 4, seed: 700 + k });
-        G.poly(ctx, [[x - 9, yy + 13], [x + 9, yy + 13], [x, yy + 26]], { fill: '#FFFFFF', lw: 0, seed: 710 + k });
+        G.rrect(ctx, x - tw / 2 - 11, yy - 26, tw + 22, 37, 18, { fill: '#FFFFFF', lw: 4, seed: 700 + k });
+        G.poly(ctx, [[x - 7, yy + 10], [x + 7, yy + 10], [x, yy + 20]], { fill: '#FFFFFF', lw: 0, seed: 710 + k });
         G.text(ctx, hs.name, x, yy + 3, { size, fam: FONT, color: '#2A2320', align: 'center' });
         ctx.restore();
       }
@@ -383,8 +476,8 @@
     ctx.save(); ctx.translate(x, y); ctx.scale(pop, pop);
     G.poly(ctx, diamond(0, 0, 0.95), { fill: 'rgba(124,227,139,0.35)', stroke: '#7CE38B', lw: 5, seed: 800 });
     ctx.restore();
-    const by = y - 70 - 8 * Math.sin(t * 6);
-    G.poly(ctx, [[x - 16, by - 26], [x + 16, by - 26], [x, by]], { fill: '#7CE38B', lw: 4, seed: 801 });
+    const by = y - 56 - 6 * Math.sin(t * 6);
+    G.poly(ctx, [[x - 13, by - 21], [x + 13, by - 21], [x, by]], { fill: '#7CE38B', lw: 4, seed: 801 });
     ctx.restore();
   }
 
@@ -392,9 +485,9 @@
   function dome(ctx) {
     ctx.save();
     ctx.strokeStyle = 'rgba(200,225,255,0.35)'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.ellipse(OX, OY - 30, 520, 520, 0, Math.PI * 0.98, Math.PI * 2.02); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(OX, OY - 20, 530, 560, 0, Math.PI * 0.98, Math.PI * 2.02); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 18; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.ellipse(OX, OY - 30, 470, 470, 0, Math.PI * 1.1, Math.PI * 1.35); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(OX, OY - 20, 485, 515, 0, Math.PI * 1.1, Math.PI * 1.35); ctx.stroke();
     ctx.restore();
   }
 
@@ -491,10 +584,13 @@
       // lots, trees and the sign, back to front
       const items = [];
       S.lots.forEach(([i, j], k) => { if (!ev.houses.some((h) => h.lot[0] === i && h.lot[1] === j && t >= h.t - FALL)) items.push([i + j, () => lotMarker(ctx, t, i, j, k)]); });
-      for (const [i, j] of TREES) items.push([i + j + 0.1, () => { const [x, y] = iso(i, j); tree(ctx, x + (U.hash(i, j, 3) - 0.5) * 30, y + 8, 0.9 + U.hash(i, j, 4) * 0.3, 1000 + i * 7 + j); }]);
-      items.push([12.2, () => sign(ctx)]);
-      { const [i, j] = S.decor.bigTree, [x, y] = iso(i, j); items.push([i + j + 0.05, () => bigTree(ctx, x, y + 6)]); }
-      { const [i, j] = S.decor.snowman, [x, y] = iso(i, j); items.push([i + j + 0.05, () => snowman(ctx, x, y + 6)]); }
+      for (const [i, j] of TREES) items.push([i + j + 0.1, () => { const [x, y] = iso(i, j); tree(ctx, x + (U.hash(i, j, 3) - 0.5) * 22, y + 6, K * (0.9 + U.hash(i, j, 4) * 0.3), 1000 + i * 11 + j); }]);
+      { const [i, j] = S.decor.sign, [x, y] = iso(i, j); items.push([i + j + 0.2, () => scaled(ctx, x, y, () => sign(ctx))]); }
+      { const [i, j] = S.decor.bigTree, [x, y] = iso(i, j); items.push([i + j + 0.05, () => scaled(ctx, x, y + 4, () => bigTree(ctx, x, y + 4))]); }
+      { const [i, j] = S.decor.snowman, [x, y] = iso(i, j); items.push([i + j + 0.05, () => scaled(ctx, x, y + 4, () => snowman(ctx, x, y + 4))]); }
+      CARS.forEach((o, n) => { const s2 = along(o, t), [fi, fj] = posOf(o, s2, 0); items.push([fi + fj + 0.02, () => car(ctx, t, o, n)]); });
+      PEOPLE.forEach((o, n) => { const s2 = along(o, t), [fi, fj] = posOf(o, s2, o.side); items.push([fi + fj + 0.03, () => person(ctx, t, o, n)]); });
+      LAMPS.forEach(([fi, fj], n) => items.push([fi + fj + 0.04, () => lamp(ctx, fi, fj, n)]));
       ev.houses.forEach((hs, k) => items.push([hs.lot[0] + hs.lot[1] + 0.05, () => house(ctx, t, hs, k)]));
       cursor(ctx, t);
       items.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());

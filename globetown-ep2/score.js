@@ -46,25 +46,31 @@
   ];
 
   // the island map: 7x7 iso tiles, a road along j = 3, lots beside it
-  const lots = [[2, 2], [4, 2], [6, 2], [0, 4], [2, 4], [4, 4], [0, 2]];
-  // New Year decorations: the big tree on the free lot, a snowman by the road
-  const decor = { bigTree: [6, 0], snowman: [0, 6] };
+  // the island map: 10x10 iso tiles; streets along j = 3 and j = 7, an avenue along i = 5
+  const N = 10;
+  const isRoad = (i, j) => j === 3 || j === 7 || i === 5;
+  const lots = [
+    [2, 2], [8, 6], [4, 8], [1, 6], [6, 4], [6, 2], // taken (see ev.houses)
+    [2, 4], [4, 2], [4, 4], [1, 2], [7, 4], [8, 2], [2, 8], [6, 8], [8, 8], [4, 6], [2, 6], [7, 6], // free for new residents
+  ];
+  // New Year decorations and the town sign
+  const decor = { bigTree: [9, 0], snowman: [0, 9], sign: [9, 9] };
   const H8 = (b, beat) => T(b, beat); // readability
   const ev = {
     // residents. existing ones stand from the first frame; new ones drop on the beat, their window lights a beat later
     houses: [
       { name: '@__.kismat__', t: -1, light: -1, lot: [2, 2], style: 'cottage', existing: true },
-      { name: '@dasha38636', t: H8(2, 2), light: H8(2, 3), lot: [6, 2], style: 'igloo' }, // asked for an igloo
-      { name: '@aylinka6752', t: H8(3, 0), light: H8(3, 1), lot: [2, 4], style: 'gingerbread' }, // asked for a pink house
-      { name: '@manasbekova_ayzirek', t: H8(3, 2), light: H8(3, 3), lot: [0, 4], style: 'mushroom' }, // asked for a pink house
-      { name: '@divi_homestay', t: H8(4, 0), light: H8(4, 1), lot: [4, 4], style: 'aframe' },
-      { name: '@claudia_vazquez1333', t: H8(4, 2), light: H8(4, 3), lot: [4, 2], style: 'modern' },
+      { name: '@dasha38636', t: H8(2, 2), light: H8(2, 3), lot: [8, 6], style: 'igloo' }, // asked for an igloo
+      { name: '@aylinka6752', t: H8(3, 0), light: H8(3, 1), lot: [4, 8], style: 'gingerbread' }, // asked for a pink house
+      { name: '@manasbekova_ayzirek', t: H8(3, 2), light: H8(3, 3), lot: [1, 6], style: 'mushroom' }, // asked for a pink house
+      { name: '@divi_homestay', t: H8(4, 0), light: H8(4, 1), lot: [6, 4], style: 'aframe' },
+      { name: '@claudia_vazquez1333', t: H8(4, 2), light: H8(4, 3), lot: [6, 2], style: 'modern' },
     ],
     // the build cursor hops to the next lot an 8th after each window lights (each hop = a music-box note)
     cursor: [
-      { t: T(2, 0), tile: [4, 3] }, { t: T(2, 1), tile: [6, 2] },
-      { t: T(2, 3.5), tile: [2, 4] }, { t: T(3, 1.5), tile: [0, 4] }, { t: T(3, 3.5), tile: [4, 4] },
-      { t: T(4, 1.5), tile: [4, 2] }, { t: T(4, 3.5), tile: [0, 2] },
+      { t: T(2, 0), tile: [7, 7] }, { t: T(2, 1), tile: [8, 6] },
+      { t: T(2, 3.5), tile: [4, 8] }, { t: T(3, 1.5), tile: [1, 6] }, { t: T(3, 3.5), tile: [6, 4] },
+      { t: T(4, 1.5), tile: [6, 2] }, { t: T(4, 3.5), tile: [4, 4] },
     ],
     cursorOut: T(5),
     // voiceover: the user's own recording (voice/user-voice.mp3), cut into two lines at its pauses.
@@ -90,6 +96,6 @@
   markers.cap1 = { t: ev.cap1, sync: 'v' };
   markers.cap2 = { t: ev.cap2, sync: 'v' };
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, musicbox, cursorNotes, lots, decor, ev, markers };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, musicbox, cursorNotes, N, isRoad, lots, decor, ev, markers };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();
