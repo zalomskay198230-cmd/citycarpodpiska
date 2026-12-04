@@ -135,9 +135,9 @@
   const ev = {
     houses, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, plain0: DURATION + 10, lastPlain: DURATION + 10, lastCustom,
     cta, end: T(B.end), firstTitle: 'Бурдж в гирляндах!',
-    vo: [{ file: 'voice/ep7-intro.wav', t: 0.35 }, { file: 'voice/ep7-mid.wav', t: tCustom0 - 1.6 }, { file: 'voice/ep7-cta.wav', t: cta }],
-    intro: [0.45, 1.75, 6.25, 8.35, 10.2], midCap: tCustom0 - 1.5, pognali: tCustom0 + 1.6,
-    cap1: cta + 0.2, cap2: cta + 1.5, cap2b: cta + 2.6, cap2c: cta + 4.0, cap3: cta + 5.2, menu: [],
+    vo: [{ file: 'voice/ep7-intro.wav', t: 0.35 }, { file: 'voice/ep7-mid.wav', t: tCustom0 - 1.68 }, { file: 'voice/ep7-cta.wav', t: cta }],
+    intro: [0.35, 1.45, 4.05, 6.0, 8.0], midCap: tCustom0 - 1.6, pognali: tCustom0 - 1.6 + 1.85,
+    cap1: cta + 0.15, cap2: cta + 1.5, cap2b: cta + 2.55, cap2c: cta + 4.2, cap3: cta + 5.3, menu: [],
   };
   const markers = { expand: ev.expand, first: ev.chick, custom: tCustom0, cta };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, N6, P7, O, O3: IN, IN, ROWS, COLS, RINGS, ring, ringNew, inOld, isRoad, isWater, isBridge, roadAxis, decor, trees, props, arches, ev, markers, towerH: T6.towerH, preview: false };
