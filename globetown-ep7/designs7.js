@@ -673,6 +673,76 @@
         if (lit) for (let q = 0; q < 8; q++) { const tw = (Math.sin(t * 6 + q * 2.4) + 1) / 2; if (tw > 0.6) sparkle(ctx, (U.hash(q, 451) - 0.5) * 200, -20 - U.hash(q, 452) * 130, 7, t * 8 + q); }
         return { garland: arcG(9, 0, -96, 104, 40, Math.PI * 1.05, Math.PI * 1.95), sag: 3, top: 200 };
       },
+
+      // ---------- added: the 8 orders first queued for episode 8 ----------
+      xmasHouse(ctx, t, k, lit) { // a New Year house dressed up all over: garlands, a wreath, a fir by the door, presents, a snowman
+        const d = pretty(ctx, t, k, lit, { L: '#FFF4E0', R: '#F0E0C0', roof: '#C8263D', door: '#2F7A5A', flower: '#E0394F', seed: 46000, porch: true, extra: (g) => { const [x, y] = P(0, 0.28, 46); wreath(ctx, x, y, 9, 46001); } });
+        for (const z of [16, 38]) garland(ctx, [P(-0.36, 0.29, z), P(0.36, 0.29, z), P(0.36, -0.28, z)], 46010 + z, 3, 10);
+        tree(ctx, -78, 6, 0.7, 46020); presents(ctx, [[60, 8, '#E0394F', '#FFD36E'], [78, 12, '#6FB6FF', '#FFFFFF'], [-50, 14, '#7CE38B', '#E0394F']], 46030);
+        const [cx, cy] = P(-0.1, -0.1, 140); G.star(ctx, cx, cy - 10, 12, { fill: '#FFD36E', lw: 2.5, rot: Math.sin(t * 2) * 0.2 }); if (lit) glow(ctx, cx, cy - 10, 34, '255,220,120', 0.7);
+        return { ...d, top: 190 };
+      },
+      salamander(ctx, t, k, lit) { // a salamander house: a long black-and-orange lizard curled round its round door, a wiggling tail
+        shadowE(ctx, 86, 46100 + k);
+        const body = '#1E1E26', spot = '#FF8A1E', sw = Math.sin(t * 3) * 10;
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const path = () => { ctx.beginPath(); ctx.moveTo(70, -10); ctx.bezierCurveTo(110, -30 + sw, 100, -80, 60, -70); ctx.bezierCurveTo(20, -60, 40, -130, -10, -130); ctx.bezierCurveTo(-60, -130, -80, -80, -50, -60); };
+        path(); ctx.strokeStyle = INK; ctx.lineWidth = 50; ctx.stroke(); path(); ctx.strokeStyle = body; ctx.lineWidth = 42; ctx.stroke();
+        ctx.restore();
+        for (const [x, y] of [[88, -46], [60, -70], [30, -96], [-4, -128], [-40, -118], [-62, -84]]) E(ctx, x, y, 8, 7, spot, 46101 + x, 0);
+        E(ctx, -40, -40, 50, 42, body, 46110 + k);
+        for (const [x, y] of [[-60, -60], [-20, -56], [-44, -20]]) E(ctx, x, y, 9, 8, spot, 46111 + x, 0);
+        E(ctx, -46, -110, 38, 30, body, 46120);
+        for (const sd of [-1, 1]) { E(ctx, -46 + sd * 18, -122, 9, 10, '#FFD36E', 46121 + sd, 2.5); E(ctx, -46 + sd * 18, -122, 3, 7, INK, 46123 + sd, 0); }
+        ctx.save(); ctx.strokeStyle = spot; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-46, -102, 14, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); ctx.restore();
+        for (const [x, sd] of [[-80, -1], [0, 1], [40, 1], [80, 1]]) E(ctx, x, 0, 12, 6, body, 46130 + x, 3);
+        door(ctx, -40, -4, 22, 34, spot, 46140 + k); rwin(ctx, -14, -50, 7, lit, 46141);
+        return { garland: [[-90, -40], [-40, -84], [10, -40]], sag: 4, top: 190 };
+      },
+      firSnowy(ctx, t, k, lit) { // a fir house under thick snow: blue-green tiers, a little door, round windows, a golden star
+        shadowE(ctx, 80, 46200 + k);
+        firG(ctx, t, lit, 0, 0, 260, 86, 4, '#2F7A6A', 46201);
+        for (const [x, y, w] of [[-40, -40, 30], [36, -90, 26], [-18, -150, 22], [10, -200, 14]]) E(ctx, x, y, w, 7, '#FFFFFF', 46280 + x, 2);
+        door(ctx, 0, 0, 22, 34, '#C8463D', 46290 + k); rwin(ctx, -26, -70, 7, lit, 46291); rwin(ctx, 24, -128, 7, lit, 46292);
+        return { top: 310 };
+      },
+      bubble(ctx, t, k, lit) { // a soap-bubble house: a little cottage inside a big shimmering bubble that wobbles
+        shadowE(ctx, 80, 46300 + k);
+        const d = cottageBody(ctx, k, lit, ['#FFE0F0', '#F6C8E0'], '#8E6FD8', 40, 46301);
+        const wob = Math.sin(t * 3) * 4, cx = 0, cy = -78, rx = 96 + wob, ry = 92 - wob;
+        ctx.save(); const g = ctx.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, rx); g.addColorStop(0, 'rgba(255,255,255,0.25)'); g.addColorStop(0.7, 'rgba(180,220,255,0.12)'); g.addColorStop(1, 'rgba(255,170,240,0.35)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        const hue = (t * 60) % 360; ctx.lineWidth = 5; ctx.strokeStyle = `hsla(${hue},90%,75%,0.9)`; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(42,35,32,0.6)'; ctx.stroke();
+        ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(cx, cy, rx - 16, ry - 16, 0, Math.PI * 1.15, Math.PI * 1.4); ctx.stroke(); ctx.restore();
+        for (let q = 0; q < 3; q++) { const ph = (t * 0.4 + q / 3) % 1; ctx.save(); ctx.globalAlpha = 1 - ph; ctx.strokeStyle = '#BFE3FF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(70 + q * 14, -150 - ph * 120, 6 + q * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+        return { garland: d, sag: 4, top: 190 };
+      },
+      glassStar(ctx, t, k, lit) { // a glass star house: a big five-pointed crystal star standing on a pedestal, light shining through it
+        shadowE(ctx, 74, 46400 + k);
+        box(ctx, -0.22, 0.22, -0.18, 0.18, 0, 24, '#C9D3E6', '#AEB8CC', '#E8EEF8', 46401);
+        door(ctx, ...P(0, 0.18, 0), 16, 22, '#6F7FA0', 46402 + k); R(ctx, -7, -46, 14, 26, 3, '#C9D3E6', 46420, 2);
+        const cy = -78, R0 = 88, r0 = 36, rot = Math.sin(t * 1.2) * 0.08;
+        if (lit) glow(ctx, 0, cy, 170, '200,235,255', 0.5);
+        const pts = []; for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5 + rot, r = q % 2 ? r0 : R0; pts.push([Math.cos(a) * r, cy + Math.sin(a) * r]); }
+        for (let q = 0; q < 10; q++) { const a = pts[q], b = pts[(q + 1) % 10]; ctx.save(); ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(...a); ctx.lineTo(...b); ctx.closePath(); ctx.fillStyle = q % 2 ? 'rgba(170,215,255,0.75)' : 'rgba(225,245,255,0.8)'; ctx.fill(); ctx.restore(); }
+        ctx.save(); ctx.beginPath(); pts.forEach((p, q) => (q ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+        for (let q = 0; q < 10; q += 2) line(ctx, [[0, cy], pts[q]], 'rgba(255,255,255,0.9)', 2, 46410 + q);
+                rwin(ctx, -16, cy + 4, 7, lit, 46421, '#FFF4C2'); rwin(ctx, 16, cy + 4, 7, lit, 46422, '#FFF4C2');
+        if (lit) for (let q = 0; q < 6; q++) { const tw = (Math.sin(t * 6 + q * 2.2) + 1) / 2; if (tw > 0.55) sparkle(ctx, pts[q * 2 % 10][0] * 0.9, pts[q * 2 % 10][1], 9, t * 8 + q); }
+        return { garland: [pts[8], pts[0], pts[2]], sag: 4, top: 260 };
+      },
+      quranBook(ctx, t, k, lit) { // an open holy book as a house: a green leather cover with gold ornament, open pages for a roof, a stand below
+        shadowE(ctx, 90, 46500 + k);
+        for (const sd of [-1, 1]) poly(ctx, [[0, -10], [sd * 70, -60], [sd * 74, -50], [sd * 6, 4]], '#8A5226', 46501 + sd, 3);
+        box(ctx, -0.4, 0.4, -0.22, 0.22, 0, 70, '#1F7A4E', '#16603C', null, 46503 + k);
+        onL(ctx, 0, 40, () => { ctx.save(); ctx.strokeStyle = '#E8B53A'; ctx.lineWidth = 3; ctx.strokeRect(-46, -26, 92, 52); ctx.beginPath(); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4; ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16); ctx.lineTo(Math.cos(a + Math.PI / 8) * 9, Math.sin(a + Math.PI / 8) * 9); } ctx.closePath(); ctx.stroke(); ctx.restore(); }, 0.22);
+        winR(ctx, 0.14, -0.14, 20, 52, 0.4, lit, 46504, false);
+        door(ctx, ...P(0.28, 0.22, 0), 16, 30, '#E8B53A', 46505 + k);
+        const [lx, ly] = P(-0.4, 0, 70), [rx, ry] = P(0.4, 0, 70), [mx, my] = P(0, 0, 76);
+        for (const [ex, ey, sd] of [[lx, ly, -1], [rx, ry, 1]]) { ctx.save(); ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo((mx + ex) / 2, my - 40, ex + sd * 6, ey - 26); ctx.lineTo(ex, ey); ctx.quadraticCurveTo((mx + ex) / 2, my - 14, mx, my + 6); ctx.closePath(); fillStroke(ctx, '#FFF8E6', 3); ctx.restore(); for (let q = 1; q < 5; q++) line(ctx, [[mx + sd * 10, my - 6 - q * 6 + (sd > 0 ? 0 : 0)], [mx + sd * (24 + q * 8), my - 16 - q * 4]], '#C8B48A', 1.5, 46510 + q + sd * 5); }
+        if (lit) glow(ctx, mx, my - 30, 70, '255,230,160', 0.55);
+        return { garland: [P(-0.4, 0.22, 66), P(0.4, 0.22, 66), P(0.4, -0.22, 66)], sag: 4, top: 170 };
+      },
+      loveHotel12: tower('#FF7AB0', '#FF9EC6', 300, '12', heartCrown('#E0394F', '255,90,120'), 46600, 0.26, 26),
     };
   };
 })();

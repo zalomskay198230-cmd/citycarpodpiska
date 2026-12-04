@@ -16,12 +16,12 @@
   const clock = makeClock({ bpm: 112, offset: 0.3 });
   const { T, BEAT } = clock;
 
-  const B = { expand: 1, first: 5, custom: 7, cta: 31.5, end: 36.5 };
+  const B = { expand: 1, first: 5, custom: 7, cta: 35.5, end: 40.5 };
   const DURATION = T(B.end) + 0.6;
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' }, Dm: { notes: ['A3', 'D4', 'F4'], bass: 'D2' },
     Bb: { notes: ['Bb3', 'D4', 'F4'], bass: 'Bb1' }, C: { notes: ['G3', 'C4', 'E4'], bass: 'C2' },
-  }, Array.from({ length: 40 }, (_, b) => [b, 0, 4, ['F', 'Dm', 'Bb', 'C'][b % 4]]));
+  }, Array.from({ length: 48 }, (_, b) => [b, 0, 4, ['F', 'Dm', 'Bb', 'C'][b % 4]]));
   const musicbox = placeBar(clock, [['C6', 0, 2], ['A5', 2, 1], ['C6', 3, 1], ['F6', 4, 3], ['E6', 7, 1]], 0);
 
   // ---------- the map: 76x76; the episode-6 town (66x66) in the middle at offset 5 ----------
@@ -76,7 +76,7 @@
   // plain or old houses rebuilt in place as what the resident asked for
   const INPLACE = [
     ['dilbarchon_karimova', 'parisNight'], ['niyazz.25', 'office200'], ['davletovak95', 'chocoHouse'],
-    ['inzhila373', 'terem'], ['maryam301014', 'axolotl'], ['kseniia._konstantinovna', 'maltipoo'], ['sheremetovaarina', 'ninjaRamen'],
+    ['inzhila373', 'terem'], ['maryam301014', 'axolotl'], ['aliia75369', 'kaaba'], ['kseniia._konstantinovna', 'maltipoo'], ['sheremetovaarina', 'ninjaRamen'],
   ];
   // too tall to rebuild in the middle of town (it would hide the neighbours): the old house goes, the new one stands on the new ring
   const MOVED = ['zhenia_ultra_molnia'];
@@ -92,6 +92,8 @@
     ['chipunianian', 'calicoCat'], ['luna.griffindor', 'tower400c'], ['good80100', 'princess'], ['ayala_judoka', 'pryanik'],
     ['alen_kurghinyan', 'paris'], ['vishka_show', 'prettyC'], ['pol_ik67', 'hamsterSandwich'], ['patimat96916', 'tower1e8'],
     ['fatimka8012', 'tower700'], ['daniiyshka', 'iceRink'],
+    ['manasovnaaasss', 'xmasHouse'], ['salamandrikss', 'salamander'], ['aisha_moon56', 'firSnowy'], ['bielkinasofiia', 'bubble'],
+    ['oleksandra14_photo', 'glassStar'], ['hojahmetov_', 'quranBook'], ['bini48967', 'loveHotel12'],
   ];
   const old = T6.houses.map((h) => ({ ...h, lot: sh(h.lot), kind: 'old', t: -1, light: -1 }));
   const byName = Object.fromEntries(old.map((h) => [h.name, h]));

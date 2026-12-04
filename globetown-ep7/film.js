@@ -1109,7 +1109,7 @@
       if (t >= ev.pognali) stamp('Может, тут и твой дом!', ev.pognali, SAFE.y + 220, 64, '#FFFFFF', 0.03, out);
     }
     if (t >= ev.cap1 && t < ev.cap2) stamp('Не нашёл свой дом?', ev.cap1, SAFE.y + 130, 90, '#FFD36E');
-    [{ t: ev.cap2, text: 'Остальные заказы —', size: 80, color: '#FFFFFF' }, { t: ev.cap2b, text: 'в следующей серии!', size: 80, color: '#7CE38B' }, { t: ev.cap2c, text: 'Пиши в комментах,', size: 76, color: '#FFFFFF' }, { t: ev.cap3, text: 'какой дом построить!', size: 80, color: '#FFD36E' }]
+    [{ t: ev.cap2, text: 'Новые заказы —', size: 80, color: '#FFFFFF' }, { t: ev.cap2b, text: 'в следующей серии!', size: 80, color: '#7CE38B' }, { t: ev.cap2c, text: 'Пиши в комментах,', size: 76, color: '#FFFFFF' }, { t: ev.cap3, text: 'какой дом построить!', size: 80, color: '#FFD36E' }]
       .forEach((l, i) => { if (t >= l.t) stamp(l.text, l.t, SAFE.y + 90 + i * 92, l.size, l.color, 0); });
   }
 
