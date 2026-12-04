@@ -104,3 +104,20 @@
 - Нет в городе: @poooliiinaaaa, @aliia75369, @vladimir.belkinn
 - Есть обычный дом: @sardorovna_977, @2013gulish_, @axmeb.2817632
 - Только спасибо / нашли себя: sofikso, velvetrose_2011, ailin96102, rai43511, monstiez_lina, ksynia_mini, aruuke11485, marzhan_dilmukhamedovna, shakush_04, b__shahina, shax.lumi, adelkas00, zhaniya_ulan
+
+## Решения автора (04.12)
+- Строим всё, что просят, включая Мекку (Каабу) для @adelina46022 и @aip8339.
+- Кто хочет новый дом вместо старого — заменяем (s_ansaarr, zhenia_ultra_molnia, mdsters_prvt, pol_ik67, lanaranoctis).
+- Кто пишет «где мой» без просьбы — красивый домик (poooliiinaaaa, aliia75369, vladimir.belkinn, sardorovna_977, 2013gulish_, axmeb.2817632).
+- @maryanna.like — мэрия уже стоит, не перестраиваем.
+
+## Серия 5 — 50 домов (порядок появления)
+1 elmira_petrosyan_2509 пряничный домик
+2–15 замены обычных: kopshevaiaiana 400 эт., vaska.svetsova котик, mhstw_small 100 эт., baryshismail 200 эт., monn_m.me чёрный котик, __kharebov__ компьютер, eliona346 ноутбук, 972.batirov машина, veronika_kochem серый кот, dzhuliaia1 котик, delia_offical_ самый большой снеговик, niyazz.25 офис 100 эт., zamirbekovbaiaman69 мечеть, susanna14771 дом в виде Деда Мороза
+16–21 «где мой»: poooliiinaaaa, aliia75369, vladimir.belkinn, sardorovna_977, 2013gulish_, axmeb.2817632 — красивые домики
+22 shackshukaa шоколадка (просит второй раз)
+23–27 замены: s_ansaarr Роналду, zhenia_ultra_molnia ананас, mdsters_prvt самый высокий дом, pol_ik67 оленёнок с гирляндой на рогах, lanaranoctis 10000 эт.
+28–50 по порядку комментариев (самые ранние первыми): _alice.em конюшня с лошадками, ka.mousik_7631 мишка, xx.krax колоссальный титан, percommus серый котик, parkhamisei_ кошечка с бантиком, rubynhik.ua огромный Спайдермен, urustenbekov_12 Кыргызстан, yasidzh флаг Кыргызстана, raya.030205 розовый замок рядом с розовым, seitmuratoveraly капибара, yasmins_2015 огурец, krausdara шашлык, maison.ksu дом Спанч Боба, mr_sn0ke шаурма, ada64123 большая ёлка, alina859212 замок, veroniia20 конь, and_rey6267 100 эт., na_diia6526 ёлка, __viki.14__ мишка, amin110515 ананас, nanami68817 снеговик, uulcha210 дом Деда Мороза
+
+## Серия 6 — оставшиеся 39
+romansplaynet_fan, _z0ya135_, atyrkulongarova, tmg_marina, fhjs795, jaxioffical, aip8339, yawixm, vikatedeeva2011, viktoriiak_2202, biboshka71, tyty57304, b.i.k.t.o.r, altynbekaisana_, _sherniyz_iskenderov_12_, nuraimiraskyzy, ___olivia___eva___fl_, egor44395, amisha_ahatova, el1str0k, inkar_sigma, ivan944919, kussemissov, dana670963, assemgul979, iana56356, adelina46022, ilovenastya186, mehrimah4579, arina_sport.dream, kuranbaeva.sumaya, dimid344, zlata_kovalova_2016, natashik_colorist, d94472706, vladislavdomshinminecrft, demidova_naste4ka, biruza08, mederovhan
