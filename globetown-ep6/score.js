@@ -133,8 +133,8 @@
     houses, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, plain0: DURATION + 10, lastPlain: DURATION + 10, lastCustom,
     cta, end: T(B.end), firstTitle: 'Сквиш-домик!',
     vo: [{ file: 'voice/ep6-intro.wav', t: 0.35 }, { file: 'voice/ep6-mid.wav', t: tCustom0 - 1.6 }, { file: 'voice/ep6-cta.wav', t: cta }],
-    intro: [0.95, 2.2, 4.7, 7.2, 10.0], midCap: tCustom0 - 1.5, pognali: tCustom0 + 2.9,
-    cap1: cta + 0.2, cap2: cta + 2.2, cap2b: cta + 4.4, cap2c: cta + 6.5, cap3: cta + 7.8, menu: [],
+    intro: [0.45, 1.75, 6.25, 8.35, 10.2], midCap: tCustom0 - 1.5, pognali: tCustom0 + 1.6,
+    cap1: cta + 0.2, cap2: cta + 1.5, cap2b: cta + 2.6, cap2c: cta + 4.0, cap3: cta + 5.2, menu: [],
   };
   const markers = { expand: ev.expand, first: ev.chick, custom: tCustom0, cta };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, N5, P6, O, O3: IN, IN, ROWS, COLS, ring, ring6, inOld, isRoad, isWater, isBridge, roadAxis, decor, trees, props, arches, ev, markers, towerH: T5.towerH, preview: false };
