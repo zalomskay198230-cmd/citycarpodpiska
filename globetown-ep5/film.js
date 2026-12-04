@@ -87,10 +87,10 @@
     const E = S.O + S.IN - 1, rk = S.props.find((p) => p.kind === 'rink'), car = S.props.find((p) => p.kind === 'carousel');
     const br = [S.COLS[2], E + 1.5];
     return [
-      [0, [OX, OY - 40, 0.6]], [ev.expand, [OX, OY - 40, 0.62]], [ev.expand + 2.6, [OX, OY - 60, 0.48]],
-      [ev.expand + 4.2, at(br[0], br[1], 4.2, -24)], [ev.expand + 5.4, at(br[0], br[1], 4.4, -24)],
-      [ev.expand + 6.6, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4, -40)], [ev.expand + 7.6, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4.2, -40)],
-      [ev.expand + 8.8, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.8, -50)], [ev.chick - 0.4, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.9, -50)],
+      [0, [OX, OY - 40, 0.6]], [ev.expand, [OX, OY - 40, 0.62]], [ev.expand + 2.1, [OX, OY - 60, 0.48]],
+      [ev.expand + 3.3, at(br[0], br[1], 4.2, -24)], [ev.expand + 4.1, at(br[0], br[1], 4.4, -24)],
+      [ev.expand + 5.0, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4, -40)], [ev.expand + 5.8, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4.2, -40)],
+      [ev.expand + 6.9, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.8, -50)], [ev.chick - 0.4, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.9, -50)],
       [ev.chick, shot(CHICK, 6)], [ev.custom0 - 0.9, [shot(CHICK, 6)[0], shot(CHICK, 6)[1], 6.6]],
     ];
   })();
@@ -1078,12 +1078,12 @@
       for (let i = L.length - 1; i >= 0; i--) { if (t < ev.intro[i] || out <= 0) continue; stamp(L[i][0], ev.intro[i], SAFE.y + 420, L[i][1], L[i][2], i % 2 ? 0.02 : -0.03, out); break; }
     }
     if (t >= ev.chick && t < ev.custom0) {
-      const out = 1 - clamp((t - ev.custom0 + 0.35) / 0.3);
+      const out = 1 - clamp((t - ev.midCap + 0.3) / 0.3);
       stamp(ev.firstTitle || 'ЦЫПЛЁНОК!', ev.chick, SAFE.y + 130, 110, '#FFD83D', -0.04, out);
       if (t >= ev.chick + 0.35) stamp('для ' + CHICK.name, ev.chick + 0.35, SAFE.y + 220, 60, '#FFFFFF', 0.02, out);
     }
-    if (t >= ev.midCap && t < ev.custom0 + 1.4) {
-      const out = 1 - clamp((t - ev.custom0 - 1.0) / 0.4);
+    if (t >= ev.midCap && t < ev.pognali + 2.2) {
+      const out = 1 - clamp((t - ev.pognali - 1.8) / 0.4);
       stamp('А теперь — ваши заказы!', ev.midCap, SAFE.y + 130, 80, '#7CE38B', -0.02, out);
       if (t >= ev.pognali) stamp('Может, тут и твой дом!', ev.pognali, SAFE.y + 220, 64, '#FFFFFF', 0.03, out);
     }

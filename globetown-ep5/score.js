@@ -17,7 +17,7 @@
   const clock = makeClock({ bpm: 112, offset: 0.3 });
   const { T, BEAT } = clock;
 
-  const B = { expand: 1, first: 6, custom: 8.5, cta: 33.25, end: 37.25 };
+  const B = { expand: 1, first: 5, custom: 7, cta: 31.5, end: 36.5 };
   const DURATION = T(B.end) + 0.6;
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' }, Dm: { notes: ['A3', 'D4', 'F4'], bass: 'D2' },
@@ -132,9 +132,9 @@
   const ev = {
     houses, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, plain0: DURATION + 10, lastPlain: DURATION + 10, lastCustom,
     cta, end: T(B.end), firstTitle: 'Пряничный домик!',
-    vo: [{ file: 'voice/ep5-intro.wav', t: 0.35 }, { file: 'voice/ep5-mid.wav', t: tCustom0 - 2.4 }, { file: 'voice/ep5-cta.wav', t: cta }],
-    intro: [0.9, 2.3, 4.4, 6.2, 9.0], midCap: tCustom0 - 2.2, pognali: tCustom0 - 1.0,
-    cap1: cta + 0.2, cap2: cta + 1.9, cap2b: cta + 2.9, cap2c: cta + 5.2, cap3: cta + 6.6, menu: [],
+    vo: [{ file: 'voice/ep5-intro.wav', t: 0.35 }, { file: 'voice/ep5-mid.wav', t: tCustom0 - 1.6 }, { file: 'voice/ep5-cta.wav', t: cta }],
+    intro: [0.95, 2.2, 4.7, 7.2, 10.0], midCap: tCustom0 - 1.5, pognali: tCustom0 + 2.9,
+    cap1: cta + 0.2, cap2: cta + 2.2, cap2b: cta + 4.4, cap2c: cta + 6.5, cap3: cta + 7.8, menu: [],
   };
   const markers = { expand: ev.expand, first: ev.chick, custom: tCustom0, cta };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, O, O3: IN, IN, ROWS, COLS, ring, inOld, isRoad, isWater, isBridge, roadAxis, decor, trees, props, arches, ev, markers, towerH: T4.towerH, preview: false };
