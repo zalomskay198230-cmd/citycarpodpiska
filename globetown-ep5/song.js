@@ -19,7 +19,7 @@ for (const c of sc.chords) {
 }
 
 // ---------- pizzicato bass on beats 1 and 3 (from bar 2) ----------
-clock.eachStep(2, 20, 4, (t, b, s) => {
+clock.eachStep(2, 33, 4, (t, b, s) => {
   if (s % 2) return;
   const c = sc.chordAt(t);
   if (c) bass.addMono(I.pizz(c.bass + 12 + (s === 2 ? 7 : 0)), t, 0.5);
@@ -30,9 +30,9 @@ bass.addMono(I.pizz(m('F2')), ev.end, 0.5);
 for (const n of sc.musicbox) { const mb = I.musicBox(n.midi); keys.addMono(mb, n.t, 0.2); verb.addMono(mb, n.t, 0.2); dly.addMono(mb, n.t, 0.07); }
 
 // soft brushed shaker groove while the town is being built
-clock.eachStep(3, 20, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
+clock.eachStep(3, 33, 8, (t, b, s) => { if (s % 2 === 1) perc.addMono(I.shaker(0.6, 40 + s), t, 0.3, 0.3); });
 // a soft kick on every beat while the houses fly in: the build has a pulse
-clock.eachStep(4, 19, 4, (t) => perc.addMono(I.thud(70, 0.12), t, 0.35));
+clock.eachStep(8, 32, 4, (t) => perc.addMono(I.thud(70, 0.12), t, 0.35));
 
 // ---------- the map grows: a low swell and a sparkle per ring ----------
 fx.addMono(I.noiseSweep(1.6, 300, 2500, { q: 0.8, pink: true }), ev.expand, 0.18);
@@ -55,15 +55,12 @@ custom.forEach((h, i) => {
   if (i % 2 === 0) { const tg = I.ting(sc.houseNotes[i].midi + 12, { gap: 0.02 }); fx.addMono(tg, h.light, 0.1, -pan); }
 });
 
-// ---------- everyone else: a very fast run of pops, rising and falling with the street ----------
-const RUN = ['C6', 'D6', 'F6', 'G6', 'A6', 'C7', 'A6', 'G6', 'F6', 'D6'];
-fx.addMono(I.noiseSweep(1.4, 400, 5000, { q: 1, pink: true }), ev.plain0 - 1.4, 0.16);
-ev.houses.filter((h) => h.kind === 'plain').forEach((h, i) => {
-  fx.addMono(I.pop(900 + (i % 10) * 70), h.t, 0.18, (i % 2 ? 0.35 : -0.35));
-  if (i % 2 === 0) { const mb = I.musicBox(m(RUN[(i / 2) % RUN.length]), { decay: 0.35 }); keys.addMono(mb, h.t, 0.1); }
-});
-fx.addMono(I.thud(80, 0.25), ev.lastPlain + 0.15, 0.55);
-for (const [n, g] of [['F6', 0.3], ['A6', 0.25], ['C7', 0.25]]) { const b = I.bell(m2f(m(n)), 0.25, 3, 3); fx.addMono(b, ev.lastPlain + 0.15, g); verb.addMono(b, ev.lastPlain + 0.15, g * 0.8); }
+// ---------- the last ordered house: a small fanfare of bells ----------
+fx.addMono(I.thud(80, 0.25), ev.lastCustom + 0.15, 0.55);
+for (const [n, g] of [['F6', 0.3], ['A6', 0.25], ['C7', 0.25]]) { const b = I.bell(m2f(m(n)), 0.25, 3, 3); fx.addMono(b, ev.lastCustom + 0.5, g); verb.addMono(b, ev.lastCustom + 0.5, g * 0.8); }
+
+// ---------- replaced houses: a soft snowy whoosh as the old one puffs away ----------
+ev.houses.filter((h) => h.until !== undefined).forEach((h, i) => fx.addMono(I.noiseSweep(0.25, 4000, 1200, { q: 1, pink: true }), h.until, 0.07, i % 2 ? 0.3 : -0.3));
 
 // ---------- call to action: menu-free, a soft rising arpeggio under the captions ----------
 ev.menu.forEach((t, i) => { const mb = I.musicBox(m(['C6', 'E6', 'G6', 'C7'][i]), { decay: 0.8 }); keys.addMono(mb, t, 0.12); verb.addMono(mb, t, 0.1); });

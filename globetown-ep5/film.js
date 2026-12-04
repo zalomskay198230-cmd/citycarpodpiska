@@ -58,13 +58,18 @@
     topOf = (h) => { if (!cache.has(h.style)) { const d = h.style === 'plain' ? { top: 120 } : D[h.style](c2, 0, 0, true); cache.set(h.style, (d && d.top) || 140); } return cache.get(h.style); };
   }
   const ZC = 4.0;
-  const shot = (h, zMax = ZC) => { const [x, y] = iso(...h.lot), top = topOf(h) * K; const z = clamp(1150 / (top + 90), 2.4, zMax); return [x, y - top * 0.42 - 6, z]; };
-  function follow(t, L) { // glides from lot to lot with the cursor
+  const shot = (h, zMax = 6.2) => { const [x, y] = iso(...h.lot), top = topOf(h) * K; const z = clamp(820 / (top + 40), 2.4, zMax); return [x, y - top * 0.45 - 4, z]; };
+  function follow(t, L) { // arrive just before each house lands, stay on it, then hop to the next
     const n = L.length;
-    if (t <= L[0].light - 0.05) return shot(L[0]);
     for (let k = 0; k < n - 1; k++) {
-      const a = L[k].t + 0.16, b = L[k + 1].t + 0.02; // stand on the house that just landed, then hop to the next one
-      if (t < b) return mix3(shot(L[k]), shot(L[k + 1]), sm((t - a) / (b - a)));
+      const arrive = L[k + 1].t - 0.1, leave = Math.min(L[k].t + 0.72, arrive - 0.3);
+      if (t < leave) return shot(L[k]);
+      if (t < arrive) {
+        const v = clamp((t - leave) / (arrive - leave)), u = sm(v), p = mix3(shot(L[k]), shot(L[k + 1]), u);
+        const [x0, y0] = iso(...L[k].lot), [x1, y1] = iso(...L[k + 1].lot);
+        const dip = clamp(Math.hypot(x1 - x0, y1 - y0) / 400, 0, 0.7); p[2] *= 1 - dip * Math.sin(Math.PI * v);
+        return p;
+      }
     }
     return shot(L[n - 1]);
   }
@@ -86,10 +91,13 @@
       [ev.expand + 4.2, at(br[0], br[1], 4.2, -24)], [ev.expand + 5.4, at(br[0], br[1], 4.4, -24)],
       [ev.expand + 6.6, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4, -40)], [ev.expand + 7.6, at(rk.at[0] + 0.5, rk.at[1] + 0.5, 4.2, -40)],
       [ev.expand + 8.8, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.8, -50)], [ev.chick - 0.4, at(car.at[0] + 0.5, car.at[1] + 0.5, 3.9, -50)],
-      [ev.chick, shot(CHICK, 6)], [ev.cta, [shot(CHICK, 6)[0], shot(CHICK, 6)[1], 6.4]], [ev.end + 1, [OX, OY - 60, 0.5]],
+      [ev.chick, shot(CHICK, 6)], [ev.custom0 - 0.9, [shot(CHICK, 6)[0], shot(CHICK, 6)[1], 6.6]],
     ];
   })();
+  const CTA = [OX, OY + 40, 0.6];
   function cam(t) {
+    if (t >= ev.lastCustom + 1.0) return mix3(shot(CUSTOM[CUSTOM.length - 1]), CTA, sm((t - ev.lastCustom - 1.0) / 1.6));
+    if (t >= ev.custom0 - 0.9) return follow(t, [{ ...CHICK, t: ev.custom0 - 1.1, light: -1 }, ...CUSTOM]);
     for (let k = 0; k < KEYS.length - 1; k++) if (t < KEYS[k + 1][0]) return mix3(KEYS[k][1], KEYS[k + 1][1], sm((t - KEYS[k][0]) / (KEYS[k + 1][0] - KEYS[k][0])));
     return KEYS[KEYS.length - 1][1];
   }
@@ -890,6 +898,7 @@
   };
 
   Object.assign(D, globalThis.DESIGNS4({ G, U, P, box, gable, cyl, win, winL, winR, rwin, door, glow, icing, sparkle, heartPath, fillStroke, shadowE, garland, bulb, tree, quad, lerpP, LIT, DARK, INK, FONT, D }));
+  Object.assign(D, globalThis.DESIGNS5({ G, U, P, box, gable, cyl, win, winL, winR, rwin, door, glow, icing, sparkle, heartPath, fillStroke, shadowE, garland, bulb, tree, quad, lerpP, LIT, DARK, INK, FONT, D }));
   measureTops();
 
   // ---------- the 500-storey tower from episode 3 (drawn in world units: it is taller than everything) ----------
@@ -925,6 +934,7 @@
   const FALL = 0.32;
   const TOPS = {};
   function house(ctx, t, hs, k) {
+    if (hs.until !== undefined && t >= hs.until) return poof(ctx, t - hs.until, hs);
     if (hs.kind === 'tower') return tower(ctx, t, hs);
     const [x, y0] = iso(...hs.lot);
     const still = hs.kind === 'old';
@@ -961,9 +971,16 @@
     }
   }
 
+  function poof(ctx, a, hs) { // the old house is swapped out in a cloud of snow
+    if (a > 0.45) return;
+    const [x, y] = iso(...hs.lot), r = (16 + a * 90) * K * 3;
+    for (let i = 0; i < 12; i++) { const ang = (i / 12) * Math.PI * 2; ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - a / 0.45)})`; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * r, y - 20 * K * 3 + Math.sin(ang) * r * 0.7, (10 - a * 10) * K * 3, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 4; i++) sparkle(ctx, x + (U.hash(i, 77) - 0.5) * 60, y - 30 - U.hash(i, 78) * 50 - a * 40, 8, a * 20 + i);
+  }
+
   // ---------- build cursor: hops to the next lot on the off-beat ----------
   function cursor(ctx, t) {
-    const lead = (h) => (h.kind === 'chick' ? BEAT : BEAT * 0.4);
+    const lead = (h) => (h.kind === 'chick' ? BEAT : BEAT * 0.8);
     const next = [CHICK, ...CUSTOM].find((h) => t >= h.t - lead(h) - 0.02 && t < h.t);
     if (!next) return;
     const [x, y] = iso(...next.lot);
@@ -1000,7 +1017,7 @@
     ev.houses.forEach((hs, k) => {
       if (hs.kind === 'tower') return;
       const a = t - hs.t;
-      if (hs.kind === 'old') { if (t > ev.expand + 0.8) return; }
+      if (hs.kind === 'old') { if (t > ev.expand + 0.8 || (hs.until !== undefined && t >= hs.until)) return; }
       else if (a < -0.05 || a > (hs.kind === 'plain' ? 1.0 : hs.kind === 'chick' ? 30 : 1.6)) return;
       const [wx, wy] = iso(...hs.lot), top = (TOPS[k] || topOf(hs)) * K;
       const [x, y] = toScreen(wx, wy - top);
@@ -1018,8 +1035,8 @@
       }
       if (hs.kind === 'custom') {
         if (a >= 0 && a < 0.8) G.text(ctx, '+1', x + 60, y - 30 - a * 50, { size: 38, fam: FONT, color: '#7CE38B', align: 'center', alpha: 1 - a / 0.8, stroke: '#123018', strokeW: 8 });
-        const p = clamp((t - hs.light) / 0.12) * (1 - clamp((t - hs.light - 1.2) / 0.3));
-        if (p > 0) tag(ctx, hs.name, x, y - 6 + 8 * (1 - ease.outBack(clamp((t - hs.light) / 0.2), 2)), 28, p, 700 + k);
+        const p = clamp((t - hs.light) / 0.12) * (1 - clamp((t - hs.light - 0.95) / 0.25));
+        if (p > 0) tag(ctx, hs.name, x, y - 6 + 8 * (1 - ease.outBack(clamp((t - hs.light) / 0.2), 2)), 36, p, 700 + k);
       } else if (hs.kind === 'plain') {
         if (a >= 0 && a < 0.6) G.text(ctx, '+1', x, y - 34 - a * 50, { size: 26, fam: FONT, color: '#7CE38B', align: 'center', alpha: 1 - a / 0.6, stroke: '#123018', strokeW: 6 });
         const p = clamp(a / 0.1) * (1 - clamp((a - 0.7) / 0.3));
@@ -1030,7 +1047,7 @@
 
   // ---------- HUD: population counter ----------
   function hud(ctx, t) {
-    const pop = ev.houses.filter((h) => h.kind === 'old' || h.kind === 'tower' || t >= h.t).length;
+    const pop = new Set(ev.houses.filter((h) => h.kind === 'old' || h.kind === 'tower' || t >= h.t).map((h) => h.name)).size;
     const last = [...ev.houses].filter((h) => h.kind !== 'old' && h.kind !== 'tower').reverse().find((h) => t >= h.t);
     const bump = last ? 1 + 0.2 * Math.exp(-(t - last.t) * 8) : 1;
     const a = clamp((t - 0.4) / 0.4) * (1 - clamp((t - ev.cap2 + 0.2) / 0.2));
@@ -1056,7 +1073,7 @@
       G.text(ctx, 'серия 5', TX, SAFE.y + 180, { size: 70, fam: FONT, color: '#FFD36E', align: 'center', alpha: ta, stroke: '#1A1230', strokeW: 10 });
     }
     { // greeting, one phrase at a time
-      const L = [['Стоп!', 120, '#FFD36E'], ['Нас уже 300?!', 100, '#FFFFFF'], ['Городу снова тесно!', 84, '#7CE38B'], ['Первым заезжает...', 84, '#FFFFFF']];
+      const L = [['Подождите...', 100, '#FFD36E'], ['Нас уже 556?!', 110, '#FFFFFF'], ['Я прочитал каждый коммент', 66, '#FFFFFF'], ['Строю только то, что вы просили!', 60, '#7CE38B'], ['Первым заезжает...', 84, '#FFFFFF']];
       const out = 1 - clamp((t - ev.chick + 0.05) / 0.2);
       for (let i = L.length - 1; i >= 0; i--) { if (t < ev.intro[i] || out <= 0) continue; stamp(L[i][0], ev.intro[i], SAFE.y + 420, L[i][1], L[i][2], i % 2 ? 0.02 : -0.03, out); break; }
     }
@@ -1065,14 +1082,13 @@
       stamp(ev.firstTitle || 'ЦЫПЛЁНОК!', ev.chick, SAFE.y + 130, 110, '#FFD83D', -0.04, out);
       if (t >= ev.chick + 0.35) stamp('для ' + CHICK.name, ev.chick + 0.35, SAFE.y + 220, 60, '#FFFFFF', 0.02, out);
     }
-    if (t >= ev.custom0 && t < ev.custom0 + 1.6) stamp('Ваши заказы!', ev.custom0, SAFE.y + 130, 96, '#7CE38B', -0.03, 1 - clamp((t - ev.custom0 - 1.2) / 0.4));
-    if (t >= ev.midCap && t < ev.plain0 + 2.2) {
-      const out = 1 - clamp((t - ev.plain0 - 1.8) / 0.4);
-      stamp('А теперь — все остальные!', ev.midCap, SAFE.y + 130, 72, '#FFFFFF', -0.02, out);
-      if (t >= ev.pognali) stamp('Погнали!', ev.pognali, SAFE.y + 220, 96, '#7CE38B', 0.03, out);
+    if (t >= ev.midCap && t < ev.custom0 + 1.4) {
+      const out = 1 - clamp((t - ev.custom0 - 1.0) / 0.4);
+      stamp('А теперь — ваши заказы!', ev.midCap, SAFE.y + 130, 80, '#7CE38B', -0.02, out);
+      if (t >= ev.pognali) stamp('Может, тут и твой дом!', ev.pognali, SAFE.y + 220, 64, '#FFFFFF', 0.03, out);
     }
     if (t >= ev.cap1 && t < ev.cap2) stamp('Не нашёл свой дом?', ev.cap1, SAFE.y + 130, 90, '#FFD36E');
-    [{ t: ev.cap2, text: 'Подписывайся', size: 92, color: '#FFFFFF' }, { t: ev.cap2b, text: 'и пиши в комментах,', size: 76, color: '#FFFFFF' }, { t: ev.cap2c, text: 'какой дом построить!', size: 80, color: '#FFD36E' }, { t: ev.cap3, text: 'До встречи в 5 серии!', size: 72, color: '#7CE38B' }]
+    [{ t: ev.cap2, text: 'Остальные заказы —', size: 80, color: '#FFFFFF' }, { t: ev.cap2b, text: 'в следующей серии!', size: 80, color: '#7CE38B' }, { t: ev.cap2c, text: 'Пиши в комментах,', size: 76, color: '#FFFFFF' }, { t: ev.cap3, text: 'какой дом построить!', size: 80, color: '#FFD36E' }]
       .forEach((l, i) => { if (t >= l.t) stamp(l.text, l.t, SAFE.y + 90 + i * 92, l.size, l.color, 0); });
   }
 
