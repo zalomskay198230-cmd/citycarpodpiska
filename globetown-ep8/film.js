@@ -1131,7 +1131,7 @@
       G.text(ctx, label, 0, 100, { size: 48, fam: FONT, color: '#1A1230', align: 'center' });
       ctx.restore();
     });
-    if (t >= ev.vote) stamp('Голосуй в сторис!', ev.vote, SAFE.y + 1190, 92, '#7CE38B', -0.02);
+    if (t >= ev.vote) stamp('Голосуй в опросе!', ev.vote, SAFE.y + 1190, 92, '#7CE38B', -0.02);
   }
 
   Studio.film({
