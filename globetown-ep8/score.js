@@ -16,7 +16,7 @@
   const clock = makeClock({ bpm: 112, offset: 0.3 });
   const { T, BEAT } = clock;
 
-  const B = { expand: 1, first: 5, custom: 7, cta: 24, end: 31 };
+  const B = { expand: 1, first: 5, custom: 7, cta: 24, end: 32 };
   const DURATION = T(B.end) + 0.6;
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' }, Dm: { notes: ['A3', 'D4', 'F4'], bass: 'D2' },
@@ -116,8 +116,8 @@
     houses, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, plain0: DURATION + 10, lastPlain: DURATION + 10, lastCustom,
     cta, end: T(B.end), firstTitle: 'Милая такса!',
     vo: [{ file: 'voice/ep8-intro.wav', t: 0.35 }, { file: 'voice/ep8-mid.wav', t: tCustom0 - 1.68 }, { file: 'voice/ep8-cta.wav', t: cta }],
-    intro: [0.35, 1.45, 4.05, 6.0, 8.0], midCap: tCustom0 - 1.6, pognali: tCustom0 - 1.6 + 1.85,
-    cap1: cta + 0.15, cap2: cta + 1.6, opt: [cta + 3.0, cta + 3.7, cta + 4.4, cta + 5.1], vote: cta + 6.2, menu: [],
+    intro: [0.35, 1.1, 3.58, 5.24, 7.55], midCap: tCustom0 - 1.68 + 0.17, pognali: tCustom0 - 1.68 + 1.94,
+    cap1: cta + 0.5, cap2: cta + 4.55, opt: [cta + 5.95, cta + 7.07, cta + 8.37, cta + 9.5], vote: cta + 10.9, menu: [],
   };
   const markers = { expand: ev.expand, first: ev.chick, custom: tCustom0, cta };
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, N, N6, P7, O, O3: IN, IN, ROWS, COLS, RINGS, ring, ringNew, inOld, isRoad, isWater, isBridge, roadAxis, decor, trees, props, arches, ev, markers, towerH: T7.towerH, preview: false };
