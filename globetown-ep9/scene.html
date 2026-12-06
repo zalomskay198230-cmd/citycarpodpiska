@@ -62,7 +62,7 @@
   <div class="ui">
     <div id="tags"></div>
     <div class="badges" id="badges"><div class="badge">Город в облаках</div><div class="badge">Жители: <b id="pop">0</b></div></div>
-    <div class="title" id="title"><div class="t1">Город подписчиков</div><div class="t2">серия 9</div></div>
+    <div class="title" id="title"><div class="t1">Город подписчиков</div><div class="t2">серия 1</div></div>
     <div class="head" id="head"><div class="h1">Хлебушек!</div><div class="h2">для @xweizy_</div></div>
     <div class="board" id="board"><div class="bt">ВАЖНО!</div>
       <div class="bl" id="b1">Лимит — <b>50 домов</b> за серию</div>
@@ -411,7 +411,7 @@ window.stats = () => { let n = 0; scene.traverse((o) => { if (o.isMesh) n++; });
 // the cover: the finished city from a chosen camera, with only the cover lettering over it
 window.coverAt = (t, p, l) => { window.renderAt(t); camera.position.set(...p); camera.lookAt(...l); composer.render();
   document.querySelector('.ui').style.display = 'none'; let c = document.getElementById('cover'); if (!c) { c = document.createElement('div'); c.id = 'cover'; document.getElementById('wrap').appendChild(c); }
-  c.innerHTML = `<div class="c1">Город подписчиков</div><div class="c2">СЕРИЯ <b>9</b></div><div class="c3">Город в облаках · 50 домов</div>`; };
+  c.innerHTML = `<div class="c1">Город подписчиков</div><div class="c2">СЕРИЯ <b>1</b></div><div class="c3">Город в облаках · 50 домов</div>`; };
 window.renderAt(0); window.ready = true;
 </script>
 </body>
