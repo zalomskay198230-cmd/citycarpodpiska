@@ -45,6 +45,13 @@
   .cta { position: absolute; top: 760px; width: 100%; text-align: center; }
   .cta span { display: inline-block; font-family: 'Inter'; font-weight: 800; font-size: 46px; color: #FFFFFF; background: #E0394F; border: 4px solid #1A1D44;
     border-radius: 40px; padding: 8px 34px 12px; box-shadow: 0 7px 0 #1A1D44; }
+  #cover { position: absolute; inset: 0; text-align: center; pointer-events: none; }
+  #cover .c1 { margin-top: 150px; font-family: 'Caveat'; font-size: 92px; color: #FFF; text-shadow: 0 4px 18px rgba(40,50,110,.6), 0 3px 0 rgba(60,70,130,.6); }
+  #cover .c2 { display: inline-block; margin-top: 18px; font-family: 'Inter'; font-weight: 800; font-size: 92px; color: #FFF; letter-spacing: 3px;
+    -webkit-text-stroke: 12px #1A1D44; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(26,29,68,.5); }
+  #cover .c2 b { color: #FFD36E; font-size: 150px; }
+  #cover .c3 { display: inline-block; margin-top: 18px; font-family: 'Caveat'; font-size: 46px; color: #FFF3D6; padding: 6px 28px 10px; border-radius: 18px;
+    background: linear-gradient(#94623A, #6B4226); border: 4px solid #4A2C16; box-shadow: inset 0 2px 0 rgba(255,230,190,.45), 0 8px 16px rgba(40,20,10,.35); }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/jsm/" } }</script>
 <script src="engine/music.js"></script>
@@ -401,6 +408,10 @@ window.renderAt = (t) => {
 const fixNormals = (root) => root.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.normal) return; const a = o.geometry.attributes.normal.array; for (let i = 0; i < a.length; i += 3) if (!(Math.hypot(a[i], a[i + 1], a[i + 2]) > 1e-6)) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } });
 fixNormals(scene);
 window.stats = () => { let n = 0; scene.traverse((o) => { if (o.isMesh) n++; }); return { meshes: n, houses: builds.length, keys: KEYS.length }; };
+// the cover: the finished city from a chosen camera, with only the cover lettering over it
+window.coverAt = (t, p, l) => { window.renderAt(t); camera.position.set(...p); camera.lookAt(...l); composer.render();
+  document.querySelector('.ui').style.display = 'none'; let c = document.getElementById('cover'); if (!c) { c = document.createElement('div'); c.id = 'cover'; document.getElementById('wrap').appendChild(c); }
+  c.innerHTML = `<div class="c1">Город подписчиков</div><div class="c2">СЕРИЯ <b>9</b></div><div class="c3">Город в облаках · 50 домов</div>`; };
 window.renderAt(0); window.ready = true;
 </script>
 </body>

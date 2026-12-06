@@ -21,7 +21,12 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
   console.log('stats', await page.evaluate(() => window.stats()));
   const [mode, ...args] = process.argv.slice(2);
   const shot = async (t, file, type) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file, type, ...(type === 'jpeg' ? { quality: 93 } : {}) }); };
-  if (mode === 'stills') {
+  if (mode === 'cover') {
+    const [px, py, pz, lx, ly, lz] = (args[0] || '58,60,92,0,-2,6').split(',').map(Number);
+    await page.evaluate(([p, l]) => window.coverAt(70, p, l), [[px, py, pz], [lx, ly, lz]]);
+    await page.screenshot({ path: path.join(OUT, 'cover-ep9.png') }); console.log('wrote out/cover-ep9.png');
+  }
+  else if (mode === 'stills') {
     for (const a of args) { const t0 = Date.now(); await shot(+a, path.join(OUT, `still_${(+a).toFixed(2)}.png`), 'png'); console.log('still', a, Date.now() - t0, 'ms'); }
   } else if (mode === 'video') {
     const N = Math.round(DUR * FPS), from = +(args[0] || 0), to = Math.min(N, +(args[1] || N)), t0 = Date.now();
