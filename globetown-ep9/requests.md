@@ -41,7 +41,60 @@
 | 33 | @dilbarchon_karimova | сердечко в гирлянде (третий дом) | торт в гирляндах |
 | 34 | @assemgul979 | огромный Стич (банан ей нравится — второй дом?) | большой банан |
 
-Уже построены (показать крупно ещё раз или ответить таймкодом): @ameliette_230543 пряничный человечек (серия 6, 0:21), @biboshka71 футбольный мяч (серия 6, 0:33), @inkar_sigma айфон (серия 6, 0:44).
+@ameliette_230543 пряничный человечек, @biboshka71 футбольный мяч, @inkar_sigma айфон — были только в 6-й серии, которая не вышла: строим заново (см. ниже).
 
 Без лайка (спросить): @samina1149493838282993 бургер, @petrova_elinka_ небоскрёб 500 этажей, радужный.
 Пропущены как благодарности: formiks_3d, karima50667 «В форме огня», kittya_k1ss, assemgul979 «банан», aisa_beis, eveline57892, akylaika26062016 «Спасибо», arina_sport.dream, b.i.k.t.o.r.
+
+## Дома из 6-й серии (она не вышла) — строим заново на новом месте
+
+Зрители их крупно не видели. Делаем в новом районе, как новые заказы (46 домов; @bekayyyym14 уже в списке выше — Земля).
+
+1. @nurai_2905 — butterSquish
+2. @zhaniya_ulan — tower1000b
+3. @sofi26875 — breadLoaf
+4. @mukhitdinov_ibraxim — console5
+5. @akmaral15936 — tower400b
+6. @kanymzanemilbekova — block10
+7. @ameliette_230543 — gingerMan
+8. @islsmserykbay — paris
+9. @romansplaynet_fan — energyCan
+10. @_z0ya135_ — pointe
+11. @atyrkulongarova — tower100000
+12. @tmg_marina — whiteBlackRoof
+13. @fhjs795 — tower10000b
+14. @jaxioffical — stadium7
+15. @aip8339 — kaaba
+16. @yawixm — firTurquoise
+17. @vikatedeeva2011 — stoneTower
+18. @viktoriiak_2202 — f1car
+19. @biboshka71 — soccerBall
+20. @tyty57304 — mushroom
+21. @b.i.k.t.o.r — muscleCar
+22. @altynbekaisana_ — swampHouse
+23. @_sherniyz_iskenderov_12_ — shawarmaHeart
+24. @nuraimiraskyzy — diamond15
+25. @___olivia___eva___fl_ — catGreyOlivia
+26. @egor44395 — car3
+27. @amisha_ahatova — washer
+28. @el1str0k — heartKitty
+29. @inkar_sigma — phone
+30. @ivan944919 — candyVan
+31. @kussemissov — kitten
+32. @dana670963 — tower1000c
+33. @iana56356 — castleYellow
+34. @adelina46022 — mecca
+35. @ilovenastya186 — reindeer
+36. @mehrimah4579 — chickFreckles
+37. @arina_sport.dream — cake
+38. @kuranbaeva.sumaya — tower100b
+39. @dimid344 — chickSmall
+40. @zlata_kovalova_2016 — lollipop
+41. @natashik_colorist — darkFortress
+42. @d94472706 — grocery
+43. @vladislavdomshinminecrft — burj
+44. @biruza08 — nugget
+45. @mederovhan — chickenBucket
+46. @elaman_champion — footballField
+
+Всего с новыми заказами ~81 дом: по правилу «~50 за серию» делим на 9-ю и 10-ю серии (если пользователь не скажет иначе).
