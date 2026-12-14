@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
   const [mode, ...args] = process.argv.slice(2);
   const shot = async (t, file, type) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file, type, ...(type === 'jpeg' ? { quality: 93 } : {}) }); };
   if (mode === 'cover') {
-    const [px, py, pz, lx, ly, lz] = (args[0] || '134,30,-120,128.5,16,-161').split(',').map(Number);
+    const [px, py, pz, lx, ly, lz] = (args[0] || '-101,34,-117,-128,15,-161').split(',').map(Number);
     await page.evaluate(([p, l]) => window.coverAt(70, p, l), [[px, py, pz], [lx, ly, lz]]);
     await page.screenshot({ path: path.join(OUT, 'cover-s9.png') }); console.log('wrote out/cover-s9.png');
   }
