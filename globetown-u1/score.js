@@ -18,7 +18,7 @@
   const musicbox = placeBar(clock, [['C6', 0, 2], ['A5', 2, 1], ['C6', 3, 1], ['F6', 4, 3], ['E6', 7, 1]], 0);
 
   // ---------- residents: the queue first, then the new comments from the oldest ----------
-  const FIRST = ['s.s.swim7', 'swimOleander']; // promised in series 8: «в следующем городе добавлю»
+  const FIRST = ['s.s.swim7', 'avatarHouse']; // promised in series 8: «в следующем городе добавлю»
   const ORDERS = [
     ['mistermarim1', 'cats15'], ['arietsokubasev', 'moonAisulu'], ['winterrrrrrr58', 'toothless'], ['maargoo_13', 'mickeyHouse'],
     ['dioxxa_xm', 'vecnaHouse'], ['umario301', 'tower1e5'], ['asylzatkamchybekovna', 'dachshund'], ['xb_a_x_a', 'mosqueKG'],

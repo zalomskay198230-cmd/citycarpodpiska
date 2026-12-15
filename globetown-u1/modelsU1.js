@@ -32,6 +32,37 @@ export function makeModelsU1(THREE, K, B, live) {
     girl(g, 0.55, 1.9, { top: 0xF8ECD6, low: 0xF0E2C8, hair: 0x2A1A14, reach: true, s: 1.05, ry: -0.35 });
     return { g, top: 4.6 }; };
 
+  B.avatarHouse = () => { const g = group(); // for @s.s.swim7: a house from the world of «Avatar» — a giant home-tree with glowing blue and purple lights, glowing plants, a floating rock with vines, and a tall blue na'vi with a long braid
+    const bark = 0x5A4A42, leaf = 0x2E8A5A, cy = 0x5FE8FF, pu = 0xC87AFF;
+    box(g, 5.4, 0.08, 5.4, 0x2A5A4A, 0, 0.04, 0);
+    // the home-tree: a thick trunk on arching roots, a wide canopy dotted with glowing lights, glowing vines hanging down
+    cyl(g, 0.95, 1.35, 5.2, bark, -0.6, 2.6, -0.6, { seg: 12, flat: true });
+    for (let q = 0; q < 6; q++) { const a = q / 6 * PI * 2 + 0.3; tor(g, 0.9, 0.22, bark, -0.6 + Math.cos(a) * 1.3, 0.2, -0.6 + Math.sin(a) * 1.3, { arc: PI, ry: -a + PI / 2, seg: 8 }); }
+    for (const [x, y, z, r] of [[-0.6, 6.0, -0.6, 2.2], [-2.0, 5.5, -0.2, 1.4], [0.9, 5.6, -0.9, 1.5], [-0.4, 6.9, -1.0, 1.5], [-0.8, 5.3, 0.9, 1.2]]) sph(g, r, leaf, x, y, z, { s: [1, 0.55, 1], seg: 14, flat: true });
+    let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let q = 0; q < 46; q++) { const a = r() * PI * 2, rr = 1.2 + r() * 1.7; sph(g, 0.09 + r() * 0.06, q % 3 ? cy : pu, -0.6 + Math.cos(a) * rr, 4.9 + r() * 1.6, -0.6 + Math.sin(a) * rr, { seg: 6, glow: 2.2 }); }
+    for (let q = 0; q < 9; q++) { const a = q / 9 * PI * 2, rr = 1.9 + (q % 2) * 0.5, l = 1.2 + (q % 3) * 0.6; cyl(g, 0.03, 0.03, l, cy, -0.6 + Math.cos(a) * rr, 5.0 - l / 2, -0.6 + Math.sin(a) * rr, { glow: 1.6, seg: 4 }); }
+    door(g, -0.6, 0.0, 0.72, 0.7, 1.3, 0x3A2A22); for (const [x, y] of [[-1.2, 2.6], [0.0, 3.4], [-0.9, 4.0]]) { sph(g, 0.22, 0xFFC860, x, y, 0.58, { s: [1, 1.2, 0.3], seg: 8, glow: 1.2 }); }
+    // glowing plants: spiral orange plants, purple glowing ferns, blue mushrooms
+    for (const [x, z] of [[1.7, -1.6], [2.2, 0.6]]) { for (let k = 0; k < 6; k++) tor(g, 0.32 - k * 0.04, 0.06, 0xFF8A2A, x, 0.3 + k * 0.32, z, { rx: PI / 2, rz: k, arc: PI * 1.5, glow: 0.6 }); }
+    for (const [x, z, c] of [[-2.3, 1.8, pu], [2.3, 2.2, cy], [-2.2, -2.2, cy], [0.8, 2.3, pu]]) for (let k = 0; k < 5; k++) { const a = k / 5 * PI * 2; box(g, 0.12, 0.8, 0.04, c, x + Math.cos(a) * 0.18, 0.4, z + Math.sin(a) * 0.18, { ry: -a, rz: 0.35, glow: 1.4 }); }
+    for (const [x, z] of [[1.3, 1.6], [-1.6, 2.3]]) { cyl(g, 0.06, 0.08, 0.4, 0xBFEFFF, x, 0.2, z); sph(g, 0.24, cy, x, 0.42, z, { half: true, seg: 10, glow: 1.6 }); }
+    // a floating rock with vines (a little «flying mountain»)
+    const fl = group(); fl.position.set(1.8, 7.6, -1.6); g.add(fl); sph(fl, 0.75, 0x7A7468, 0, 0, 0, { s: [1, 1.3, 0.9], seg: 8, flat: true, rz: PI }); sph(fl, 0.6, leaf, 0, 0.55, 0, { s: [1.2, 0.4, 1], seg: 8 });
+    for (const x of [-0.3, 0.2, 0.45]) cyl(fl, 0.025, 0.025, 1.6, 0x4EAA48, x, -1.4, 0.2, { seg: 4 });
+    // the na'vi: tall and slim, blue skin with lighter stripes, yellow eyes, pointed ears, a long black braid, a tail
+    const n = group(); n.position.set(1.25, 0, 1.55); n.rotation.y = -0.35; n.scale.setScalar(1.25); g.add(n); const bl = 0x3A86D8, bl2 = 0x7AC0F2;
+    for (const x of [-0.15, 0.15]) cap(n, 0.1, 1.0, bl, x, 0.65, 0);
+    box(n, 0.42, 0.22, 0.26, 0x8A5A34, 0, 1.25, 0); cap(n, 0.2, 0.75, bl, 0, 1.75, 0); for (const y of [1.6, 1.85, 2.05]) box(n, 0.32, 0.03, 0.02, bl2, 0, y, 0.2);
+    for (const sx of [-1, 1]) cap(n, 0.07, 0.85, bl, sx * 0.32, 1.65, 0, { rz: sx * 0.2 });
+    cyl(n, 0.07, 0.08, 0.2, bl, 0, 2.35, 0); sph(n, 0.24, bl, 0, 2.6, 0.02, { s: [0.9, 1.15, 1], seg: 14 });
+    for (const sx of [-1, 1]) { sph(n, 0.06, 0xFFD32A, sx * 0.09, 2.64, 0.21, { seg: 8, glow: 0.4 }); cone(n, 0.06, 0.25, bl, sx * 0.24, 2.72, -0.02, { rz: -sx * 0.9, seg: 6 }); }
+    for (let q = 0; q < 8; q++) { const y = 1.5 + (2.75 - 1.5) * (1 - q / 7); sph(n, 0.08, 0x1A1418, 0.0, y + (q === 7 ? 0 : 0), -0.24 - (q === 0 ? 0 : 0), { seg: 6 }); }
+    sph(n, 0.25, 0x1A1418, 0, 2.72, -0.05, { s: [1, 1, 1], seg: 12 });
+    tube(n, [V(0, 1.2, -0.15), V(0, 0.8, -0.5), V(0.15, 0.4, -0.75), V(0.3, 0.3, -1.0)], 0.04, bl);
+    plate(g, 'Аватар', -0.6, 1.75, 0.86, 1.4, 0.45, '#0B2B5A', '#5FE8FF');
+    return { g, top: 8.4 }; };
+
   // ======================= the orders =======================
   B.cats15 = () => { const g = group(); // for @mistermarim1: a cat house with fifteen cats, and a whole cat army marching in front of it
     const h = cottage(0xFFE2BC, 0xE8863A, { door: 0x8A5A34 }); h.g.position.set(0, 0, -1.2); h.g.scale.setScalar(0.85); g.add(h.g);
