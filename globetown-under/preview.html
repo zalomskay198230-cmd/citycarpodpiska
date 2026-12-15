@@ -56,7 +56,7 @@ const sunL = new THREE.DirectionalLight(0xEAFBFF, 2.6); sunL.position.set(-40, 1
 Object.assign(sunL.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 400 }); sunL.shadow.bias = -0.0006; scene.add(sunL); scene.add(sunL.target);
 
 const live = { bulbMats: [], spin: [], steam: [], flap: [], pulse: [] };
-const K = makeKit(THREE, live); const { B } = makeModels(THREE, K);
+const K = makeKit(THREE, live); const { B, C } = makeModels(THREE, K);
 for (const f of [makeModels2, makeModels3, makeModels4, makeModels5, makeModels6, makeModels7, makeModels8, makeModels9]) f(THREE, K, B, live);
 const { box, cyl, sph, cone, tor, group, canvasTex } = K;
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o });
@@ -91,12 +91,23 @@ function dome(cx, cz, R, houses, sq) {
   const lots = []; for (let x = -n; x < n; x++) for (let z = -n; z < n; z++) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     const lx = x * P + P / 2 + P / 2 + sx * 3.2 - P / 2, lz = z * P + P / 2 + P / 2 + sz * 3.2 - P / 2; if (Math.hypot(Math.abs(lx) + 3, Math.abs(lz) + 3) > R - 2) continue; if (sq && Math.abs(lx) < 6 && Math.abs(lz) < 6) continue; lots.push([lx, lz]); }
   lots.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-  houses = houses.filter((h) => B[h]); houses.forEach((name, i) => { if (!lots[i] || !B[name]) return; const m = B[name](); m.g.position.set(lots[i][0], 0.6, lots[i][1]); m.g.rotation.y = lots[i][1] > 0 ? 0 : (lots[i][0] > 0 ? PI / 2 : -PI / 2); D.add(m.g); });
+  const mk = (h) => (h[0] === '@' ? C[h.slice(1)] : B[h]); houses = houses.filter((h) => mk(h)); houses.forEach((name, i) => { if (!lots[i]) return; const m = mk(name)(); m.g.position.set(lots[i][0], 0.6, lots[i][1]); m.g.rotation.y = lots[i][1] > 0 ? 0 : (lots[i][0] > 0 ? PI / 2 : -PI / 2); D.add(m.g); });
   // lamps along the streets, a few people-sized bushes
   for (let q = 0; q < 26; q++) { const a = q / 26 * PI * 2, r = R * 0.55 + (q % 2) * R * 0.25; const x = Math.cos(a) * r, z = Math.sin(a) * r; add(new THREE.CylinderGeometry(0.08, 0.08, 2.4), mat(0x2A2E40), x, 1.8, z, D); add(new THREE.SphereGeometry(0.28, 10, 8), lampM, x, 3.1, z, D).castShadow = false; }
   return D;
 }
-const main = dome(0, 0, 46, ['shell', 'prettyA', 'turtleGiant', 'prettyMint', 'castlePink', 'cupcake', 'catWhite', 'prettyB', 'mushroom', 'earth', 'prettyLilac', 'heartLights', 'cloudPink', 'yurtGold', 'hedgehog', 'firBlue', 'lollipopBig', 'cozyHouse', 'flowerHouse', 'greyDog', 'villaPool2', 'pinkTower29', 'tower1000d', 'caneHeart', 'hogwarts', 'snowmanBig', 'cottageMaltese', 'ginger50', 'catGinger', 'prettyNormal', 'prettyPeach', 'prettyRose', 'prettyLavender', 'gingerMan', 'cocoa', 'reindeer', 'chickFreckles', 'castleYellow', 'stoneTower', 'budgie', 'sun', 'tram', 'cheese', 'candyVan', 'alienBlue', 'giftPink', 'palace', 'rainbowPalace', 'snowmanHouse', 'bauble', 'mosqueBlue', 'magicSchool'], true);
+// public places of the underwater town: a Ferris wheel of bubbles, an aquarium-school, an ice-cream-shell café...
+B.ferris = () => { const g = group(); const W2 = group(); W2.position.set(0, 6.2, 0); g.add(W2); live.spin.push({ o: W2, speed: 0.35, axis: 'z' });
+  for (const sd of [-1, 1]) { const l = box(g, 0.25, 6.6, 0.25, 0xFFFFFF, sd * 1.4, 3.0, -0.3, { rz: sd * 0.22 }); box(g, 0.25, 6.6, 0.25, 0xFFFFFF, sd * 1.4, 3.0, 0.3, { rz: sd * 0.22 }); }
+  tor(W2, 4.6, 0.14, 0xFF6FA8, 0, 0, 0); tor(W2, 4.2, 0.08, 0xFFD36E, 0, 0, 0); for (let q = 0; q < 12; q++) { const a = q / 12 * PI * 2; box(W2, 0.08, 4.6, 0.08, 0xFFFFFF, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 0, { rz: a + PI / 2 });
+    const c = sph(W2, 0.55, [0x6FD8FF, 0xFFD36E, 0xFF8AD8, 0x7CE38B][q % 4], Math.cos(a) * 4.6, Math.sin(a) * 4.6 - 0.6, 0.6, { seg: 12, transparent: 0.85, glow: 0.4 }); }
+  K.bulbs(W2, Array.from({ length: 24 }, (_, q) => { const a = q / 24 * PI * 2; return [Math.cos(a) * 4.7, Math.sin(a) * 4.7, 0.2]; }), 0.1); cyl(g, 0.4, 0.4, 0.6, 0xFFD36E, 0, 6.2, 0, { rx: PI / 2 });
+  box(g, 3.6, 0.3, 1.6, 0xF4F0E6, 0, 0.15, 0.6); K.plate(g, 'Колесо', 0, 0.9, 1.45, 1.6, 0.5, '#E0394F', '#FFFFFF'); return { g, top: 11.4 }; };
+B.aquaSchool = () => { const m = C.school(); const g = m.g; for (const x of [-2.6, 2.6]) { sph(g, 0.6, 0xFF8A1E, x, 0.6, 2.2, { s: [1.4, 1, 0.6], seg: 12 }); cone(g, 0.4, 0.6, 0xFF8A1E, x - 0.9, 0.6, 2.2, { rz: PI / 2 }); } return m; };
+B.parkPearl = () => { const g = group(); box(g, 5.2, 0.1, 5.2, 0x6FD8A8, 0, 0.05, 0); for (const [x, z] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]]) { cyl(g, 0.12, 0.15, 1.6, 0x3EA84A, x, 0.8, z); sph(g, 0.7, 0xFF8AC0, x, 1.8, z, { seg: 12 }); }
+  cyl(g, 1.2, 1.3, 0.5, 0xF4F0E6, 0, 0.25, 0, { seg: 24 }); cyl(g, 1.0, 1.0, 0.1, 0x3AC8E8, 0, 0.52, 0, { seg: 24, glow: 0.4 }); sph(g, 0.45, 0xFFFFFF, 0, 1.0, 0, { seg: 16, glow: 0.4 });
+  for (const sd of [-1, 1]) { box(g, 1.4, 0.1, 0.4, 0x8A5A34, sd * 2.0, 0.45, 0); } K.plate(g, 'Парк', 0, 0.4, 2.62, 1.2, 0.45, '#2E8A4E', '#FFFFFF'); return { g, top: 3.0 }; };
+const main = dome(0, 0, 46, ['ferris', 'aquaSchool', '@cafe', '@hospital', '@library', '@playground', 'parkPearl', '@cinema', '@bakery', '@post', '@shop', 'stadium7', 'shell', 'prettyA', 'turtleGiant', 'prettyMint', 'castlePink', 'cupcake', 'catWhite', 'prettyB', 'mushroom', 'earth', 'prettyLilac', 'heartLights', 'cloudPink', 'yurtGold', 'hedgehog', 'firBlue', 'lollipopBig', 'cozyHouse', 'flowerHouse', 'greyDog', 'villaPool2', 'caneHeart', 'hogwarts', 'snowmanBig', 'cottageMaltese', 'ginger50', 'catGinger', 'prettyNormal', 'prettyPeach', 'prettyRose', 'prettyLavender', 'gingerMan', 'cocoa', 'reindeer', 'chickFreckles', 'castleYellow', 'stoneTower', 'budgie', 'sun', 'tram', 'cheese', 'candyVan', 'alienBlue', 'giftPink', 'palace', 'rainbowPalace', 'snowmanHouse', 'bauble', 'mosqueBlue', 'magicSchool'], true);
 // the central square: a giant pearl in an open shell, a fountain of bubbles
 { const s = group(); s.position.set(0, 0.6, 0); main.add(s); add(new THREE.CylinderGeometry(5.5, 5.8, 0.3, 40), mat(0xF8F2E4), 0, 0.15, 0, s);
   const sh = add(new THREE.SphereGeometry(3.2, 32, 16, 0, PI * 2, 0, PI / 2), mat(0xFFC0D0, { roughness: 0.4, side: THREE.DoubleSide }), 0, 0.3, 0, s); sh.scale.set(1, 0.35, 1); sh.rotation.x = PI;
@@ -135,6 +146,28 @@ for (let q = 0; q < 260; q++) { const a = rnd() * PI * 2, r = 50 + rnd() * 160; 
 for (let q = 0; q < 24; q++) { const a = rnd() * PI * 2, r = 50 + rnd() * 50; const st = group(); st.position.set(Math.cos(a) * r, 0.2, Math.sin(a) * r); st.rotation.y = rnd() * 6; scene.add(st);
   const c = [0xFF7A4A, 0xFF5A8A, 0xFFD36E][q % 3]; for (let k = 0; k < 5; k++) { const m = add(new THREE.ConeGeometry(0.28, 1.1, 6), mat(c), Math.cos(k * 1.257) * 0.5, 0.1, Math.sin(k * 1.257) * 0.5, st); m.rotation.set(0, -k * 1.257, PI / 2); m.rotation.order = 'YXZ'; } }
 
+// ---------- the town's mascot: Окти the octopus, sitting on a rock by the big dome, waving, with a sailor's cap and a welcome sign ----------
+const octo = group(); octo.position.set(-46, 0, 58); octo.rotation.y = 0.55; scene.add(octo); let octoWave = null;
+{ const pk = 0xC27AE0, pk2 = 0xE0A6F2, rock = mat(0x7A8A8E, { flatShading: true });
+  const r = add(new THREE.DodecahedronGeometry(6), rock, 0, 0.5, -1, octo); r.scale.set(1.3, 0.45, 1.1);
+  const head = add(new THREE.SphereGeometry(6, 32, 24), mat(pk, { roughness: 0.55 }), 0, 9.5, 0, octo); head.scale.set(1, 1.12, 0.95);
+  for (const [x, y, z, rr] of [[-3.4, 13, 3.0, 0.7], [2.6, 14.2, 3.6, 0.5], [4.2, 11, 3.2, 0.6], [-1.2, 15.4, 2.8, 0.45], [0.6, 12.6, 5.4, 0.35]]) add(new THREE.SphereGeometry(rr, 12, 8), mat(pk2), x, y, z, octo).scale.set(1, 1, 0.4);
+  for (const sd of [-1, 1]) { add(new THREE.SphereGeometry(1.5, 20, 14), mat(0xFFFFFF, { roughness: 0.3 }), sd * 2.1, 9.8, 5.0, octo); add(new THREE.SphereGeometry(0.8, 16, 12), mat(0x1A1A33, { roughness: 0.2 }), sd * 2.0, 9.6, 6.25, octo);
+    add(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, emissive: 0xFFFFFF, emissiveIntensity: 0.8 }), sd * 2.0 + 0.3, 10.0, 6.9, octo);
+    add(new THREE.SphereGeometry(0.75, 12, 8), mat(0xFF8AB8), sd * 3.6, 8.0, 4.6, octo).scale.set(1, 0.6, 0.4); }
+  const sm = add(new THREE.TorusGeometry(1.2, 0.2, 8, 24, PI), mat(0x5A1A4A), 0, 7.6, 5.55, octo); sm.rotation.z = PI;
+  const cap = group(); cap.position.set(0.8, 15.6, 0.2); cap.rotation.set(0.1, 0, -0.18); octo.add(cap); add(new THREE.CylinderGeometry(2.6, 2.4, 1.2, 28), mat(0xFFFFFF), 0, 0, 0, cap); add(new THREE.CylinderGeometry(2.65, 2.65, 0.4, 28), mat(0x2A4AB8), 0, -0.3, 0, cap);
+  add(new THREE.CylinderGeometry(2.8, 2.8, 0.2, 28), mat(0xFFFFFF), 0, 0.65, 0, cap); add(new THREE.BoxGeometry(1.6, 0.25, 1.2), mat(0x1A1A33), 0, -0.55, 2.4, cap);
+  const tm = mat(pk, { roughness: 0.55 }), sk = mat(0xF2C8F8);
+  const tentacle = (p, pts, r) => { const curve = new THREE.CatmullRomCurve3(pts); const tb = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, r, 10), tm); tb.castShadow = true; p.add(tb);
+    for (let q = 1; q < 9; q++) { const P = curve.getPoint(q / 10); add(new THREE.SphereGeometry(r * 0.38, 8, 6), sk, P.x, P.y - r * 0.8, P.z, p); } const e = curve.getPoint(1); add(new THREE.SphereGeometry(r * 0.9, 10, 8), tm, e.x, e.y, e.z, p); };
+  for (let q = 0; q < 7; q++) { const a = PI * 0.15 + q / 6 * PI * 1.7 + PI / 2; const c = Math.cos(a), sn = Math.sin(a), c2 = Math.cos(a + 0.5), s2 = Math.sin(a + 0.5);
+    tentacle(octo, [new THREE.Vector3(c * 3.5, 5.2, sn * 3.5), new THREE.Vector3(c * 6.5, 2.6, sn * 6.5), new THREE.Vector3(c * 9.5, 1.6, sn * 9.5), new THREE.Vector3(c2 * 11, 2.4, s2 * 11), new THREE.Vector3(c2 * 10.2, 3.6, s2 * 10.2)], 1.0); }
+  octoWave = group(); octoWave.position.set(5.0, 7.5, 1.5); octo.add(octoWave);
+  tentacle(octoWave, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(2.6, 2.2, 0.6), new THREE.Vector3(3.6, 5.6, 0.8), new THREE.Vector3(2.8, 8.4, 1.0), new THREE.Vector3(1.4, 8.8, 1.2)], 0.9);
+  // the sign it holds out: «Город подписчиков»
+  const sg = group(); sg.position.set(-9.5, 0, 6); sg.rotation.y = 0.2; octo.add(sg); add(new THREE.CylinderGeometry(0.3, 0.3, 7), mat(0x8A5A34), 0, 3.5, 0, sg);
+  K.plate(sg, 'Город', 0, 6.6, 0.32, 6.4, 1.5, '#8A5A34', '#FFE7A8', 'bold 56px Inter'); K.plate(sg, 'подписчиков', 0, 5.0, 0.32, 6.4, 1.5, '#8A5A34', '#FFE7A8', 'bold 50px Inter'); }
 // ---------- a sunken ship, a treasure chest, the submarine ----------
 { const sh = group(); sh.position.set(70, 0, 52); sh.rotation.set(0.15, -0.8, 0.22); sh.scale.setScalar(2.2); scene.add(sh); const wd = mat(0x6A4A30, { roughness: 0.9 });
   add(new THREE.BoxGeometry(9, 2.2, 3.2), wd, 0, 1.1, 0, sh); add(new THREE.ConeGeometry(1.6, 3, 4), wd, 5.6, 1.3, 0, sh).rotation.set(0, PI / 4, -PI / 2); add(new THREE.BoxGeometry(2.6, 1.4, 3.0), wd, -3.4, 2.9, 0, sh);
@@ -177,7 +210,7 @@ window.shot = (t, p, l, title) => {
   live.flap.forEach(({ o, axis, amp, speed, base, ph }) => { o.rotation[axis] = base + Math.sin(t * speed + ph) * amp; });
   for (const { segs, ph } of kelps) segs.forEach((s, k) => { s.position.x = Math.sin(t * 0.9 + ph + k * 0.3) * k * 0.08; s.rotation.z = Math.sin(t * 0.9 + ph + k * 0.3) * 0.12; });
   for (const F of fishes) { const a = F.a + t * F.v; F.f.position.set(F.cx + Math.cos(a) * F.R, F.cy + Math.sin(t * 0.7 + F.dy) * 1.2, F.cz + Math.sin(a) * F.R); F.f.rotation.y = -a - PI / 2 + PI; }
-  for (const J of jellies) J.j.position.y = J.y0 + Math.sin(t * 0.8 + J.ph) * 2;
+  for (const J of jellies) J.j.position.y = J.y0 + Math.sin(t * 0.8 + J.ph) * 2; octoWave.rotation.z = -0.25 + Math.sin(t * 3) * 0.3;
   for (const b of bubbles) { const u = (b.ph + t * b.sp) % 1; b.m.position.set(b.x + Math.sin(u * 20 + b.ph * 9) * 0.6, u * 120, b.z); }
   camera.position.set(...p); camera.lookAt(...l); sky.position.copy(camera.position); { const d = camera.position.distanceTo(new THREE.Vector3(...l)); scene.fog.near = Math.max(60, d * 0.8); scene.fog.far = Math.max(330, d * 2.6); }
   sunL.target.position.set(l[0], 0, l[2]); sunL.position.set(l[0] - 40, 140, l[2] + 50);

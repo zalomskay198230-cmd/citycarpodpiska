@@ -8,6 +8,8 @@ const SHOTS = JSON.parse(process.argv[2] || 'null') || [
   ['1-hero', 3, [62, 62, 150], [0, 12, -10], true],
   ['2-street', 5, [9, 11, 19], [-6, 5, -8], false],
   ['3-domes', 7, [0, 185, 175], [0, 0, -50], false],
+  ['5-octopus', 4, [-24, 20, 106], [-50, 9, 52], false],
+  ['6-places', 6, [14, 22, 30], [-2, 3, 0], false],
   ['4-submarine', 9, [-36, 42, 96], [-4, 14, 4], false],
 ];
 (async () => {
