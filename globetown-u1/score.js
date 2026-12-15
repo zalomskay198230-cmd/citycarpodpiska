@@ -1,0 +1,53 @@
+// THE SCORE — single source of truth for music AND picture.
+// Globetown, UNDERWATER CITY, series 1 (the poll's choice after the last cloud series). The new 30-second format:
+// a 3-second hello from the octopus, the promised house for @s.s.swim7 first, then every new order, then a 6-second ending.
+(function () {
+  const node = typeof require !== 'undefined';
+  const MU = node ? require('./engine/music') : globalThis.MUSIC;
+  const { m, makeClock, placeBar, makeChords } = MU;
+
+  const FPS = 30, W = 720, H = 1280;
+  const clock = makeClock({ bpm: 112, offset: 0.3 });
+  const { T, BEAT } = clock;
+  const B = { expand: 0.5, first: 1.25, custom: 2.75, cta: 11, end: 13.5 }; // in bars (one bar = 4 beats = 2.14 s)
+  const DURATION = T(B.end) + 0.6;
+  const { chords, chordAt } = makeChords(clock, {
+    F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' }, Dm: { notes: ['A3', 'D4', 'F4'], bass: 'D2' },
+    Bb: { notes: ['Bb3', 'D4', 'F4'], bass: 'Bb1' }, C: { notes: ['G3', 'C4', 'E4'], bass: 'C2' },
+  }, Array.from({ length: 20 }, (_, b) => [b, 0, 4, ['F', 'Dm', 'Bb', 'C'][b % 4]]));
+  const musicbox = placeBar(clock, [['C6', 0, 2], ['A5', 2, 1], ['C6', 3, 1], ['F6', 4, 3], ['E6', 7, 1]], 0);
+
+  // ---------- residents: the queue first, then the new comments from the oldest ----------
+  const FIRST = ['s.s.swim7', 'swimOleander']; // promised in series 8: «в следующем городе добавлю»
+  const ORDERS = [
+    ['mistermarim1', 'cats15'], ['arietsokubasev', 'moonAisulu'], ['winterrrrrrr58', 'toothless'], ['maargoo_13', 'mickeyHouse'],
+    ['dioxxa_xm', 'vecnaHouse'], ['umario301', 'tower1e5'], ['asylzatkamchybekovna', 'dachshund'], ['xb_a_x_a', 'mosqueKG'],
+    ['muha.mmedali9782', 'cr7House'], ['sar_dor06092016', 'pineapple'], ['ksusha11462', 'gingerSanta'],
+  ];
+  const TALL = { tower1e5: 23 };
+  const STEP = 3 * BEAT;
+  const tCustom0 = T(B.custom);
+  const houses = [
+    { name: '@' + FIRST[0], style: FIRST[1], kind: 'chick', t: T(B.first), light: T(B.first) + BEAT },
+    ...ORDERS.map((o, k) => { const t = tCustom0 + k * STEP; return { name: '@' + o[0], style: o[1], kind: 'custom', t, light: t + BEAT * 0.5 }; }),
+  ];
+  const lastCustom = houses[houses.length - 1].t;
+  const NOTES = ['F5', 'A5', 'C6', 'D6', 'F6', 'G5', 'A5', 'C6'];
+  const houseNotes = houses.filter((h) => h.kind === 'custom').map((h, k) => ({ midi: m(NOTES[k % NOTES.length]) }));
+  const cta = T(B.cta);
+  const ev = {
+    houses, TALL, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, lastCustom, cta, end: T(B.end), STEP,
+    vo: [{ file: 'voice/u1-intro.wav', t: 0.35 }, { file: 'voice/u1-cta.wav', t: cta + 0.2 }],
+    menu: [],
+    // karaoke: placeholders until the voice is recorded, then synced to it
+    subs: (() => { const I = 0.35, C = cta + 0.2; return [
+      [I + 0.0, I + 1.0, 'Серия один!'],
+      [I + 1.2, I + 2.6, 'Мы — под водой!'],
+      [I + 2.9, I + 4.6, 'Первый дом — тот самый, обещанный!'],
+      [C + 0.0, C + 2.6, 'Пиши в комментах, какой дом построить!'],
+      [C + 2.8, C + 4.4, 'И подписывайся!'],
+    ]; })(),
+  };
+  const SCORE = { FPS, W, H, DURATION, clock, T, BEAT, B, m, chords, chordAt, musicbox, houseNotes, ev };
+  if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
+})();
