@@ -140,6 +140,19 @@ export function makeModelsU1(THREE, K, B, live) {
     sph(d, 0.42, 0xFFFFFF, 0.9, 0.2, 1.7, { s: [1.3, 0.35, 0.8], seg: 10 }); // a bone
     return { g, top: 4.4 }; };
 
+  B.ronaldoHouse = () => { const g = group(); // for @muha.mmedali9782: a football star's house in Portugal's colours, and the star himself in front of it — red shirt number 7, his famous jump celebration with arms out
+    const h = B.cr7House(); h.g.scale.setScalar(0.86); h.g.position.set(-0.5, 0, -0.9); g.add(h.g);
+    const ped = group(); ped.position.set(1.4, 0, 1.6); g.add(ped); cyl(ped, 0.75, 0.85, 0.4, 0xFFC83A, 0, 0.2, 0, { metal: 0.5, rough: 0.3 });
+    plate(ped, 'РОНАЛДУ 7', 0, 0.2, 0.86, 1.3, 0.3, '#0A7A3A', '#FFE900');
+    const p = group(); p.position.set(0, 0.4, 0); p.scale.setScalar(1.45); ped.add(p); const sk = 0xE8B890, red = 0xD8263D, grn = 0x0A7A3A;
+    for (const sx of [-1, 1]) { cap(p, 0.09, 0.45, sk, sx * 0.13, 0.62, 0, { rz: sx * 0.12 }); cyl(p, 0.1, 0.09, 0.3, 0xFFFFFF, sx * 0.15, 0.3, 0, { rz: sx * 0.12 }); box(p, 0.16, 0.1, 0.3, 0x1A1A22, sx * 0.17, 0.08, 0.06); }
+    box(p, 0.46, 0.28, 0.26, grn, 0, 0.98, 0, { r: 0.05 }); box(p, 0.5, 0.62, 0.28, red, 0, 1.42, 0, { r: 0.08 });
+    plate(p, '7', 0, 1.45, 0.15, 0.26, 0.26, '#D8263D', '#FFFFFF', 'bold 60px Inter');
+    for (const sx of [-1, 1]) { cap(p, 0.075, 0.55, red, sx * 0.48, 1.42, 0.05, { rz: sx * 1.05 }); sph(p, 0.08, sk, sx * 0.78, 1.25, 0.08, { seg: 8 }); } // arms out and down: the celebration
+    cyl(p, 0.07, 0.08, 0.12, sk, 0, 1.78, 0); sph(p, 0.2, sk, 0, 1.98, 0.01, { s: [0.9, 1.1, 1], seg: 14 }); sph(p, 0.21, 0x1A1410, 0, 2.08, -0.03, { half: true, seg: 14 });
+    for (const sx of [-1, 1]) sph(p, 0.03, 0x1A1A22, sx * 0.07, 2.0, 0.18, { seg: 6 });
+    const b = B.soccerBall(); b.g.scale.setScalar(0.14); b.g.position.set(0.55, 0.4, 0.55); ped.add(b.g);
+    return { g, top: 5.2 }; };
   B.pineapple = () => { const g = group(); // for @sar_dor06092016: a pineapple house from the bottom of the sea, and a cheerful yellow sponge on the doorstep
     const skin = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#F0A030'; c.fillRect(0, 0, w, h); c.strokeStyle = '#B86A1A'; c.lineWidth = 6; for (let q = -8; q < 16; q++) { c.beginPath(); c.moveTo(q * 32, 0); c.lineTo(q * 32 + 256, h); c.stroke(); c.beginPath(); c.moveTo(q * 32, h); c.lineTo(q * 32 + 256, 0); c.stroke(); }
       c.fillStyle = '#7A4A10'; for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) { c.beginPath(); c.arc(x * 32 + 16, y * 32 + (x % 2) * 16, 3, 0, 7); c.fill(); } });

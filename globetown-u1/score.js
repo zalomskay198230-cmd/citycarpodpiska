@@ -22,7 +22,7 @@
   const ORDERS = [
     ['mistermarim1', 'cats15'], ['arietsokubasev', 'moonAisulu'], ['winterrrrrrr58', 'toothless'], ['maargoo_13', 'mickeyHouse'],
     ['dioxxa_xm', 'vecnaHouse'], ['umario301', 'tower1e5'], ['asylzatkamchybekovna', 'dachshund'], ['xb_a_x_a', 'mosqueKG'],
-    ['muha.mmedali9782', 'cr7House'], ['sar_dor06092016', 'pineapple'], ['ksusha11462', 'gingerSanta'],
+    ['muha.mmedali9782', 'ronaldoHouse'], ['sar_dor06092016', 'pineapple'], ['ksusha11462', 'gingerSanta'],
   ];
   const TALL = { tower1e5: 23 };
   const STEP = 3 * BEAT;
