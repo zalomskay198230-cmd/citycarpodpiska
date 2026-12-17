@@ -1,0 +1,1 @@
+../globetown-u2/modelsU2.js
