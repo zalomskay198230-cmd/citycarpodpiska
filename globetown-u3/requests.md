@@ -36,37 +36,42 @@
 - @zubalzatn ❤, @sobirova.mekhribon «Спасибо», @mr_sn0ke «спасибо за шаурму» — без заказа.
 - @akjigitova_ailun «BTS» — позже она же попросила «дом книги», считается новый заказ.
 
-## Очередь на серию 4 (32), от самых старых
-Замена дома: старый участок станет парком.
-1. @daevbon_pol — дом КС2 (CS2)
-2. @dora615983 — дом Годжо
-3. @alisakachan0703 — дом-собачка
-4. @imo_gorodskoy — дом в виде подводного мира
-5. @ali_456900 — ананас
-6. @regina53712 — дом Доширак
-7. @e_d__m — дом с пчёлками
-8. @adilet71209 — «миня» без заказа → красивый дом
-9. @fatima20120910 — замок императрицы
-10. @davletovak95 — дом-крокодил
-11. @abdyganykochkorbekov — дом-акула (замена: его Человек-паук из серии 2 станет парком)
-12. @zilolalovely — дом Чупа-Чупс
-13. @milanaazzx — дом Сквидварда
-14. @tatyana_l_e — дом-смайлик
-15. @sofiek.diaries — новогодний домик со снеговиком, ёлочкой и котиком на крыше
-16. @sofikso — «можно меня в каждой новой локации» → красивый дом
-17. @alisavolleyball2026 — дом в виде буквы «М»
-18. @arminetortynazakaz — бесконечные этажи
-19. @_missssmira_ — большой дом с бассейном и пальмой
-20. @dilwodjonyldosev — дом из сердца
-21. @sa_miya0910 — дом-кактус
-22. @arsenabdiraimov — футбол
-23. @harri_and_me — дом Тора
-24. @ksusha11462 — дом в виде морской звезды (замена: её пряничный домик из серии 1 станет парком)
-25. @muha.mmedali9782 — ресторан «Красти Краб» (замена: дом Роналду из серии 1 станет парком)
-26. @dzhh.rr — дом под землёй
-27. @milswgger — дом-медуза
-28. @amirlan_toleubekov — огромный кубик Лего 4×4
-29. @qazaqair6840 — дом-холодильник
-30. @akjigitova_ailun — дом-книга
-31. @aygerim.14_21 — дом в виде Роблокса
-32. @da.riya2406 — «скидбырд» (скорее всего, Сквидвард)
+## Дома 26–57: вся остальная очередь (по просьбе — чтобы попали все)
+Серия вышла длиннее (~56 секунд). Замены: старые участки стали парками — Человек-паук @abdyganykochkorbekov (серия 2), дом Роналду @muha.mmedali9782 и пряничный домик @ksusha11462 (серия 1).
+
+| # | Ник | Заказ | Дом |
+|---|-----|-------|-----|
+| 26 | @daevbon_pol | дом КС2 | `csHouse` |
+| 27 | @dora615983 | дом Годжо | `gojoHouse` |
+| 28 | @alisakachan0703 | дом-собачка | `dogWhite` |
+| 29 | @imo_gorodskoy | дом в виде подводного мира | `seaGlobe` |
+| 30 | @ali_456900 | ананас | `pineapple` |
+| 31 | @regina53712 | дом Доширак | `noodleHouse` |
+| 32 | @e_d__m | дом с пчёлками | `beeHive` |
+| 33 | @adilet71209 | «миня» → красивый дом | `prettyMint` |
+| 34 | @fatima20120910 | замок императрицы | `empressCastle` |
+| 35 | @davletovak95 | дом-крокодил | `crocHouse` |
+| 36 | @abdyganykochkorbekov | дом-акула (замена) | `sharkBig` |
+| 37 | @zilolalovely | Чупа-Чупс | `lollipopHouse` |
+| 38 | @milanaazzx | дом Сквидварда | `squidHouse` |
+| 39 | @tatyana_l_e | дом-смайлик | `smileyHouse` |
+| 40 | @sofiek.diaries | новогодний домик со снеговиком, ёлкой и котиком на крыше | `newYearHouse` |
+| 41 | @sofikso | «меня в каждой локации» → красивый дом | `prettyPeach` |
+| 42 | @alisavolleyball2026 | буква «М» | `letterM` |
+| 43 | @arminetortynazakaz | бесконечные этажи | `towerInfinity` |
+| 44 | @_missssmira_ | большой дом с бассейном и пальмой | `villaPalm` |
+| 45 | @dilwodjonyldosev | дом из сердца | `heartHouse` |
+| 46 | @sa_miya0910 | кактус | `cactusHouse` |
+| 47 | @arsenabdiraimov | футбол | `soccerBall` |
+| 48 | @harri_and_me | дом Тора | `thorHouse` |
+| 49 | @ksusha11462 | морская звезда (замена) | `starOrange` |
+| 50 | @muha.mmedali9782 | Красти Краб (замена) | `krustyKrab` |
+| 51 | @dzhh.rr | дом под землёй | `undergroundHouse` |
+| 52 | @milswgger | медуза | `jellyPurple` |
+| 53 | @amirlan_toleubekov | кубик Лего 4×4 | `legoBrick` |
+| 54 | @qazaqair6840 | холодильник | `fridgeHouse` |
+| 55 | @akjigitova_ailun | дом-книга | `bookHouse` |
+| 56 | @aygerim.14_21 | Роблокс | `robloxHouse` |
+| 57 | @da.riya2406 | «скидбырд» → дом Сквидварда | `squidHouse2` |
+
+Очередь на серию 4 пуста.
