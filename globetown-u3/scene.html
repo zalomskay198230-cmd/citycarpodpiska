@@ -70,7 +70,7 @@
     <div class="badges" id="badges"><div class="badge">Подводный город</div><div class="badge">Жители: <b id="pop">0</b></div></div>
     <div class="title" id="title"><div class="t1">Город подписчиков</div><div class="t2">ПОДВОДНЫЙ ГОРОД</div><div class="t3">серия 3</div></div>
     <div class="head" id="head"><div class="h1">Дом-ракушка!</div><div class="h2">для @alisamazalevskaia</div></div>
-    <div class="last" id="last">25 новых жителей!<b>купол снова вырос</b></div>
+    <div class="last" id="last">57 новых жителей!<b>купол снова вырос</b></div>
     <div class="board" id="board"><div class="bt">КАКОЙ ДОМ ПОСТРОИТЬ ТЕБЕ?</div>
       <div class="bl">Пиши в комментариях!</div><div class="bl"><b>Лимит — 25 домов</b> за серию</div></div>
     <div class="cta" id="cta"><span>Подписывайся!</span></div>
@@ -201,8 +201,9 @@ mainLots.filter((l) => !taken.has(l)).forEach((l, i) => { const m = placeOn(i % 
 const NEW_LOTS = [...ringLots].sort((a, b) => b.z - a.z || Math.abs(a.x) - Math.abs(b.x)).slice(0, 25).sort((a, b) => Math.atan2(b.z, b.x) - Math.atan2(a.z, a.x));
 { const used = new Set(NEW_LOTS); const CIV2 = ['@cafe', 'parkPearl', '@playground', '@shop', '@bakery', 'parkPearl', '@library', '@cinema'];
   ringLots.filter((l) => !used.has(l)).sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)).forEach((l, i) => { const name = i % 4 === 1 && CIV2[(i - 1) / 4] ? CIV2[(i - 1) / 4] : 'garden'; const m = placeOn(name, l); solids.push({ x: l.x, z: l.z, h: m.top }); }); }
-// ring 3 (series 3): the 25 new houses on its front half, left to right; public places and gardens on the rest
-const NEW3 = [...ring2Lots].sort((a, b) => b.z - a.z || Math.abs(a.x) - Math.abs(b.x)).slice(0, 25).sort((a, b) => Math.atan2(b.z, b.x) - Math.atan2(a.z, a.x));
+// ring 3 (series 3): all 57 new houses round the front and the sides, left to right; public places and gardens on the rest
+const arc = (l) => { const a = Math.atan2(l.z, l.x); return a < -PI / 2 ? a + 2 * PI : a; };   // the angle round the ring, from the right-back, through the front, to the left-back
+const NEW3 = [...ring2Lots].sort((a, b) => b.z - a.z || Math.abs(a.x) - Math.abs(b.x)).slice(0, EV.houses.length).sort((a, b) => arc(b) - arc(a));
 { const used = new Set(NEW3); const CIV3 = ['@hospital', 'parkPearl', '@police', 'ferris', '@fire', 'parkPearl', '@post', 'aquaSchool', '@cafe', 'parkPearl'];
   ring2Lots.filter((l) => !used.has(l)).sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)).forEach((l, i) => { const name = i % 4 === 2 && CIV3[(i - 2) / 4] ? CIV3[(i - 2) / 4] : 'garden'; const m = placeOn(name, l); solids.push({ x: l.x, z: l.z, h: m.top }); }); }
 for (const [x, z, R] of [[-120, -64, 30], [122, -74, 28]]) { const d = dome(x, z, R, false); d.lots.forEach((l) => { const m = B.garden(); m.g.position.set(l.x, 0.6, l.z); d.D.add(m.g); }); }
@@ -451,7 +452,7 @@ fixNormals(scene);
 window.stats = () => { let n = 0; scene.traverse((o) => { if (o.isMesh) n++; }); return { meshes: n, houses: builds.length, keys: KEYS.length }; };
 window.coverAt = (t, p, l) => { window.renderAt(t); camera.position.set(...p); camera.lookAt(...l); sky.position.copy(camera.position); composer.render();
   document.querySelector('.ui').style.display = 'none'; let c = document.getElementById('cover'); if (!c) { c = document.createElement('div'); c.id = 'cover'; document.getElementById('wrap').appendChild(c); }
-  c.innerHTML = `<div class="c1">Город подписчиков</div><div class="c0">ПОДВОДНЫЙ ГОРОД</div><div class="c2">СЕРИЯ <b>3</b></div><div class="c3">Купол ещё больше · 25 новых домов</div>`; };
+  c.innerHTML = `<div class="c1">Город подписчиков</div><div class="c0">ПОДВОДНЫЙ ГОРОД</div><div class="c2">СЕРИЯ <b>3</b></div><div class="c3">Купол ещё больше · 57 новых домов</div>`; };
 window.renderAt(0); window.ready = true;
 </script>
 </body>

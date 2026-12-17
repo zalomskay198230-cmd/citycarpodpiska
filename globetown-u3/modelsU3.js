@@ -142,4 +142,187 @@ export function makeModelsU3(THREE, K, B, live) {
     for (const x of [-1.6, 1.6]) { box(g, 0.5, 0.12, 1.1, 0xFFFFFF, x, 0.35, 2.7, { rx: -0.15 }); } cyl(g, 0.08, 0.1, 2.4, 0x8A5A34, 2.4, 1.2, 2.4); for (let q = 0; q < 5; q++) box(g, 1.2, 0.05, 0.35, 0x3EA84A, 2.4 + Math.cos(q * 1.26) * 0.5, 2.4, 2.4 + Math.sin(q * 1.26) * 0.5, { ry: -q * 1.26, rz: -0.4 });
     return { g, top: 4.4 }; };
 
+
+  // ======================= series 3, part 2: everyone from the long queue (the user asked to fit all of them in) =======================
+  const { heart } = K;
+  const figure = (p, x, z, o) => { const f = group(); f.position.set(x, 0, z); f.rotation.y = o.ry || 0; f.scale.setScalar(o.s || 1); p.add(f); // a simple standing person
+    for (const k of [-1, 1]) cyl(f, 0.16, 0.16, 1.0, o.low, k * 0.22, 0.5, 0); box(f, 0.9, 1.1, 0.5, o.top, 0, 1.55, 0, { r: 0.1 });
+    for (const k of [-1, 1]) cap(f, 0.13, 0.8, o.top, k * 0.6, 1.5, 0, { rz: k * (o.arms || 0.2) }); sph(f, 0.38, o.skin || 0xF2C8A0, 0, 2.45, 0, { seg: 16 }); return f; };
+  const pretty = (wall, roof, fl) => () => { const m = cottage(wall, roof, { door: 0xFFFFFF, flowers: fl }); const g = m.g; // a pretty house: fairy lights along the roof, flowers, a little lamp
+    bulbs(g, Array.from({ length: 14 }, (_, q) => [-2.2 + q * 0.34, m.top - 1.4, 1.75]), 0.07); flowers(g, [[-2.3, 2.2], [2.3, 2.2], [-1.6, 2.5], [1.6, 2.5]]);
+    cyl(g, 0.05, 0.05, 1.4, 0x3A3E48, 2.4, 0.7, 1.4); sph(g, 0.2, 0xFFE3A0, 2.4, 1.5, 1.4, { glow: 2, seg: 10 }); return m; };
+  B.prettyMint = pretty(0xBFF0DA, 0x2E9A7A, 0xFF8AD8); // for @adilet71209 («миня»)
+  B.prettyPeach = pretty(0xFFD8C0, 0xE0607A, 0xFFFFFF); // for @sofikso («можно меня в каждой новой локации»)
+
+  B.csHouse = () => { const g = group(); // for @daevbon_pol: a «КС2» house — a sandy concrete base with crates, a bombsite «A» painted on the wall, sandbags and a big orange «CS2» sign
+    box(g, 4.4, 3.0, 3.4, 0xD8C49A, 0, 1.5, 0); box(g, 4.6, 0.3, 3.6, 0x8A7A5A, 0, 3.1, 0); for (const x of [-1.2, 1.2]) win(g, x, 2.0, 1.71, 0.6, 0.5);
+    door(g, 0, 0, 1.71, 0.9, 1.4, 0x5A6070); plate(g, 'A', -1.6, 0.9, 1.72, 0.8, 0.8, '#D8C49A', '#E0302A', 'bold 80px Inter');
+    for (const [x, z, s] of [[1.9, 2.3, 0.9], [2.6, 1.6, 0.8], [2.2, 2.0, 0.7]]) { box(g, s, s, s, 0xB88A4A, x, s / 2 + (s < 0.75 ? 0.85 : 0), z); }
+    for (let q = 0; q < 5; q++) sph(g, 0.3, 0xC8B080, -2.4 + q * 0.5, 0.2, 2.3, { s: [1.3, 0.6, 0.8], seg: 10 });
+    for (const x of [-1.2, 1.2]) cyl(g, 0.06, 0.06, 1.2, 0x3A3E48, x, 3.8, 0); plate(g, 'CS2', 0, 4.4, 0.05, 3.0, 1.0, '#F08A1E', '#1A1A22', 'bold 80px Inter');
+    return { g, top: 5.0 }; };
+
+  B.gojoHouse = () => { const g = group(); // for @dora615983: a sorcerer school house in deep navy with a curved roof, and the white-haired sorcerer in front — black blindfold, navy uniform, hands raised with a blue glow
+    box(g, 4.0, 2.6, 3.0, 0x1F2A4A, 0, 1.3, -0.8); const rf = box(g, 4.8, 0.3, 3.8, 0x2A2A33, 0, 2.8, -0.8); cone(g, 2.6, 1.4, 0x2A2A33, 0, 3.6, -0.8, { seg: 4, ry: PI / 4 });
+    for (const x of [-1.2, 1.2]) win(g, x, 1.6, 0.71, 0.6, 0.6); door(g, 0, 0, 0.71, 0.8, 1.4, 0x8A2A2A);
+    const f = figure(g, 1.6, 1.8, { top: 0x1A1F3A, low: 0x1A1F3A, arms: 0.9, s: 1.25 });
+    for (let q = 0; q < 9; q++) cone(f, 0.16, 0.55, 0xF4F6FA, Math.cos(q * 0.7) * 0.28, 2.8 + (q % 3) * 0.06, Math.sin(q * 0.7) * 0.25, { rz: Math.cos(q * 0.7) * 0.6, rx: Math.sin(q * 0.7) * 0.6, seg: 6 });
+    box(f, 0.8, 0.16, 0.2, 0x111111, 0, 2.5, 0.3); for (const k of [-1, 1]) sph(f, 0.25, 0x6FD8FF, k * 1.05, 1.9, 0.2, { glow: 2.5, seg: 10 });
+    return { g, top: 5.0 }; };
+
+  B.dogWhite = () => { const m = B._dog(0xFFFFFF, 0xF4E8DA, 1.0); door(m.g, 0, 0.1, 1.55, 0.6, 1.0, 0x8A5A34, 0, -0.2); tor(m.g, 0.9, 0.12, 0xE0394F, 0, 2.9, 0.3, { rx: PI / 2.2 }); return m; }; // for @alisakachan0703: «дом собачка»
+
+  B.seaGlobe = () => { const g = group(); // for @imo_gorodskoy: «дом в виде подводного мира» — a glass globe with a whole little sea inside: corals, weed, a sunken chest, fish, a tiny house
+    cyl(g, 2.4, 2.7, 0.8, 0x2A3A5A, 0, 0.4, 0, { seg: 32 }); tor(g, 2.4, 0.15, 0xFFC83A, 0, 0.8, 0, { rx: PI / 2, metal: 0.5 }); door(g, 0, 0, 2.62, 0.6, 0.7, 0xFFC83A, 0, -0.1);
+    sph(g, 2.6, 0x6FD8FF, 0, 3.0, 0, { seg: 32, transparent: 0.28, rough: 0.05 }); cyl(g, 2.2, 2.2, 0.3, 0xE8D29A, 0, 0.95, 0, { seg: 28 });
+    for (const [x, z, c] of [[-1.2, 0.3, 0xFF6F8A], [1.0, -0.6, 0xFFB04A], [0.2, 1.0, 0xB48AF2]]) for (let k = 0; k < 3; k++) cyl(g, 0.12, 0.08, 0.9, c, x + Math.cos(k * 2) * 0.2, 1.5, z + Math.sin(k * 2) * 0.2, { rz: Math.cos(k * 2) * 0.4 });
+    for (let q = 0; q < 4; q++) tube(g, [V(-0.5 + q * 0.4, 1.1, -1.2), V(-0.4 + q * 0.4, 2.2, -1.1), V(-0.6 + q * 0.4, 3.3, -1.2)], 0.06, 0x3EA84A);
+    box(g, 0.8, 0.7, 0.7, 0xFFF1DA, 0.4, 1.45, -0.2); cone(g, 0.65, 0.5, 0xE0394F, 0.4, 2.05, -0.2, { seg: 4, ry: PI / 4 });
+    for (const [x, y, z, c] of [[-0.8, 2.8, 0.6, 0xFF8A1E], [0.9, 3.6, 0.3, 0xFFD32A], [0, 4.2, -0.4, 0x4AB8FF]]) { sph(g, 0.22, c, x, y, z, { s: [1.5, 1, 0.6], seg: 10 }); cone(g, 0.15, 0.25, c, x - 0.4, y, z, { rz: PI / 2, seg: 4 }); }
+    return { g, top: 5.8 }; };
+
+  B.noodleHouse = () => { const g = group(); // for @regina53712: «дом Доширак» — a big instant-noodle tray: a red box with a yellow lid half peeled back, curly noodles and a fork sticking out
+    box(g, 4.6, 2.4, 3.6, 0xE0302A, 0, 1.2, 0, { r: 0.2 }); box(g, 4.4, 0.2, 3.4, 0xFFF4D0, 0, 2.35, 0);
+    for (let q = 0; q < 30; q++) tor(g, 0.22, 0.05, 0xF8D890, -1.8 + (q % 6) * 0.72, 2.45, -1.3 + Math.floor(q / 6) * 0.65, { rx: PI / 2 + (q % 3) * 0.3, ry: q });
+    const lid = box(g, 4.7, 0.08, 2.0, 0xFFD24A, 0, 2.9, -1.4, { rx: -0.9 }); plate(g, 'Доширак', 0, 1.35, 1.82, 3.4, 0.9, '#E0302A', '#FFD24A', 'bold 64px Inter');
+    door(g, -1.6, 0, 1.81, 0.7, 1.0, 0xFFD24A); win(g, 1.7, 0.6, 1.81, 0.4, 0.4); cyl(g, 0.06, 0.06, 2.6, 0xF4F4F4, 1.2, 3.4, 0.4, { rz: -0.3 });
+    for (let q = 0; q < 3; q++) sph(g, 0.3 + q * 0.1, 0xFFFFFF, -1.0 + q * 0.4, 3.2 + q * 0.6, 0.6, { transparent: 0.4, seg: 10 });
+    return { g, top: 4.8 }; };
+
+  B.beeHive = () => { const g = group(); // for @e_d__m: «дом пчёлками» — a golden beehive house made of stacked rings, a round door, flowers round it and fat bees flying
+    for (let q = 0; q < 6; q++) { const r = [2.2, 2.4, 2.35, 2.1, 1.7, 1.1][q]; tor(g, r - 0.35, 0.42, 0xF2B83A, 0, 0.45 + q * 0.75, 0, { rx: PI / 2 }); cyl(g, r - 0.35, r - 0.35, 0.8, 0xE8A82A, 0, 0.45 + q * 0.75, 0); }
+    sph(g, 0.8, 0xF2B83A, 0, 4.6, 0, { seg: 16 }); cyl(g, 0.6, 0.6, 0.1, 0x5A3A18, 0, 1.2, 2.18, { rx: PI / 2 }); door(g, 0, 0.3, 2.2, 0.7, 1.0, 0x8A5A2A);
+    for (const a of [-0.9, 0.9]) win(g, Math.sin(a) * 2.1, 2.6, Math.cos(a) * 2.1, 0.35, 0.35, a);
+    const bee = (x, y, z, ry) => { const b = group(); b.position.set(x, y, z); b.rotation.y = ry; g.add(b);
+      sph(b, 0.4, 0xFFD32A, 0, 0, 0, { s: [1.4, 1, 1], seg: 12 }); for (const k of [-0.2, 0.2]) cyl(b, 0.41, 0.41, 0.12, 0x1A1A22, k, 0, 0, { rz: PI / 2, seg: 14 });
+      for (const k of [-1, 1]) sph(b, 0.3, 0xFFFFFF, 0, 0.35, k * 0.25, { s: [1, 0.3, 0.6], transparent: 0.7, seg: 10 }); eyes(b, 0.5, 0.1, 0.15, 0.6, 0.18); };
+    bee(-2.2, 3.4, 1.4, 0.4); bee(2.4, 4.4, 0.8, -0.6); bee(1.4, 5.6, -1.0, 2.0); bee(-1.6, 5.2, -0.6, -2.4);
+    flowers(g, [[-2.4, 2.2], [2.4, 2.2], [-2.6, 1.0], [2.6, 1.2]]); return { g, top: 6.2 }; };
+
+  B.empressCastle = () => { const m = castle(0xFFF0F8, 0x8A3AB8, 0xFFC83A, 1.25); const g = m.g; // for @fatima20120910: «замок императрицы» — a lilac-and-gold castle with a big golden crown on the main tower
+    const cr = group(); cr.position.set(0, m.top + 0.2, 0); g.add(cr); cyl(cr, 0.9, 0.8, 0.5, 0xFFC83A, 0, 0, 0, { metal: 0.6 });
+    for (let q = 0; q < 6; q++) { const a = q / 6 * PI * 2; cone(cr, 0.2, 0.6, 0xFFC83A, Math.cos(a) * 0.8, 0.5, Math.sin(a) * 0.8, { metal: 0.6 }); sph(cr, 0.12, [0xE0394F, 0x3A8AD8, 0x3EA84A][q % 3], Math.cos(a) * 0.9, 0.1, Math.sin(a) * 0.9, { glow: 0.6, seg: 8 }); }
+    return { g, top: m.top + 1.1 }; };
+
+  B.crocHouse = () => { const g = group(); // for @davletovak95: a green crocodile house — a long bumpy body lying on the sand, a door in its side, a big toothy grin, little legs and a curling tail
+    const gr = 0x3E8A3A, lt = 0xB8D88A;
+    cap(g, 1.4, 3.0, gr, 0, 1.4, 0, { rz: PI / 2, s: [1, 1, 1] }); cap(g, 1.1, 2.6, lt, 0, 1.0, 0.45, { rz: PI / 2, s: [1, 0.7, 1] });
+    for (let q = 0; q < 7; q++) cone(g, 0.22, 0.4, 0x2E6A2A, -2.2 + q * 0.7, 2.8, 0, { seg: 5 });
+    box(g, 2.2, 0.6, 1.6, gr, 3.2, 1.2, 0, { r: 0.25 }); box(g, 2.1, 0.35, 1.5, gr, 3.15, 0.7, 0, { r: 0.15 });
+    for (let q = 0; q < 6; q++) for (const k of [-1, 1]) cone(g, 0.08, 0.2, 0xFFFFFF, 2.4 + q * 0.32, 0.95, k * 0.7, { seg: 4, rx: PI });
+    for (const k of [-1, 1]) { sph(g, 0.3, 0xFFFFFF, 2.5, 1.75, k * 0.5, { seg: 10 }); sph(g, 0.15, 0x1A1A22, 2.7, 1.8, k * 0.55, { seg: 8 }); }
+    for (const [x, k] of [[-1.4, -1], [-1.4, 1], [1.3, -1], [1.3, 1]]) cap(g, 0.32, 0.5, gr, x, 0.35, k * 1.2);
+    tube(g, [V(-2.9, 1.2, 0), V(-4.0, 0.6, 0.3), V(-4.4, 0.3, 1.4), V(-3.6, 0.3, 2.0)], 0.35, gr);
+    door(g, 0, 0.2, 1.38, 0.7, 1.2, 0x8A5A34); for (const x of [-1.4, 1.4]) win(g, x, 1.6, 1.25, 0.35, 0.35);
+    return { g, top: 3.6 }; };
+
+  B.sharkBig = () => { const g = group(); // for @abdyganykochkorbekov: «дом в виде акулы» — the shark itself is the house: a door in its white belly, round windows along its side
+    const q = B._shark(g, 0, 2.4, 0, 0, 1.6); door(g, 0.2, 0.75, 1.3, 0.7, 1.1, 0x2A3A5A); for (const x of [-2.0, 1.6]) win(g, x, 2.6, 1.32, 0.4, 0.4);
+    for (const x of [-1.5, 1.2]) cyl(g, 0.2, 0.25, 0.9, 0x6A7A8E, x, 0.45, 0); return { g, top: 5.2 }; };
+
+  B.lollipopHouse = () => { const g = group(); // for @zilolalovely: «дом Чупа-Чупс» — giant swirly lollipops on sticks round a round candy house with a striped roof
+    cyl(g, 1.6, 1.7, 2.4, 0xFFF4FA, 0, 1.2, 0, { seg: 28 }); cone(g, 2.0, 1.4, 0xFF6FA8, 0, 3.1, 0, { seg: 28 }); door(g, 0, 0, 1.68, 0.7, 1.2, 0xFF6FA8); win(g, -1.0, 1.6, 1.32, 0.35, 0.35, -0.6); win(g, 1.0, 1.6, 1.32, 0.35, 0.35, 0.6);
+    const pop = (x, z, h, c1, c2, r) => { cyl(g, 0.1, 0.1, h, 0xFFFFFF, x, h / 2, z); const b = group(); b.position.set(x, h + r * 0.8, z); g.add(b); sph(b, r, c1, 0, 0, 0, { seg: 24 });
+      for (let k = 0; k < 4; k++) tor(b, r * 0.98, r * 0.12, c2, 0, 0, 0, { ry: k * PI / 4 }); };
+    pop(0, -0.3, 4.6, 0xFF4A6A, 0xFFFFFF, 1.1); pop(-2.2, 1.5, 2.6, 0xFFD32A, 0xFF8A1E, 0.7); pop(2.2, 1.4, 3.0, 0x7CE38B, 0xFFFFFF, 0.75);
+    return { g, top: 6.6 }; };
+
+  const squid = (c, c2) => () => { const g = group(); // a squid-neighbour house from the bottom of the sea: a tall stone head with heavy brows, a long nose, a door in the mouth, round windows for eyes
+    cyl(g, 1.6, 2.0, 5.6, c, 0, 2.8, 0, { seg: 8 }); cyl(g, 1.7, 1.7, 0.3, c2, 0, 5.7, 0, { seg: 8 });
+    box(g, 3.0, 0.5, 0.6, c2, 0, 4.2, 1.6); cap(g, 0.4, 1.8, c2, 0, 3.0, 1.95, { rx: -0.25 }); for (const x of [-0.8, 0.8]) { cyl(g, 0.5, 0.5, 0.2, 0x3A3E48, x, 3.6, 1.85, { rx: PI / 2 }); win(g, x, 3.6, 1.97, 0.5, 0.5); }
+    door(g, 0, 0, 1.95, 0.9, 1.6, 0x8A5A34); for (const x of [-1.5, 1.5]) box(g, 0.5, 1.3, 0.5, c2, x * 1.2, 0.65, 0.9);
+    return { g, top: 6.0 }; };
+  B.squidHouse = squid(0x4A6A8A, 0x3A5470); // for @milanaazzx
+  B.squidHouse2 = squid(0x5A7A8E, 0x46627A); // for @da.riya2406 («скидбырд»)
+
+  B.smileyHouse = () => { const g = group(); // for @tatyana_l_e: «дом смайлик» — a round yellow smiley face house, rosy cheeks, a door in the middle, a little green lawn
+    sph(g, 2.5, 0xFFD32A, 0, 2.5, 0, { seg: 32 }); for (const k of [-1, 1]) { sph(g, 0.35, 0x3A2A1A, k * 0.85, 3.3, 2.25, { s: [0.8, 1.2, 0.5], seg: 12 }); sph(g, 0.4, 0xFF8A8A, k * 1.5, 2.4, 1.9, { s: [1, 0.6, 0.4], seg: 10 }); }
+    tor(g, 1.2, 0.14, 0x3A2A1A, 0, 2.4, 2.1, { arc: PI, rz: PI }); door(g, 0, 0.0, 2.2, 0.7, 1.2, 0xE0702A, 0, -0.3); return { g, top: 5.2 }; };
+
+  B.newYearHouse = () => { const m = cottage(0xFFF4E8, 0xC8302A, { door: 0x2E6A3A, flowers: 0xFFFFFF }); const g = m.g; // for @sofiek.diaries: a New Year house — a snowman, a decorated fir tree, garlands, and a cat sitting on the roof
+    bulbs(g, Array.from({ length: 14 }, (_, q) => [-2.2 + q * 0.34, m.top - 1.4, 1.75]), 0.08);
+    for (let q = 0; q < 3; q++) cone(g, 1.0 - q * 0.25, 1.2, 0x2E7A3A, 2.6, 1.0 + q * 0.75, 1.6); cone(g, 0.2, 0.3, 0xFFD32A, 2.6, 3.3, 1.6, { glow: 1 }); bulbs(g, [[2.3, 1.2, 2.2], [2.9, 1.6, 2.1], [2.5, 2.1, 1.9], [2.7, 2.6, 1.8]], 0.09);
+    sph(g, 0.6, 0xFFFFFF, -2.6, 0.6, 2.0, { seg: 14 }); sph(g, 0.42, 0xFFFFFF, -2.6, 1.45, 2.0, { seg: 14 }); cone(g, 0.07, 0.35, 0xFF8A1E, -2.6, 1.45, 2.45, { rx: PI / 2 }); cyl(g, 0.3, 0.3, 0.35, 0x1A1A22, -2.6, 2.0, 2.0);
+    const c = K.cat(0x9A9AA0, 0xF4F4F4, 0.32, 0x6A6E78); c.g.position.set(0.6, m.top - 0.6, 0.0); g.add(c.g); return { g, top: m.top + 1.6 }; };
+
+  B.letterM = () => { const g = group(); // for @alisavolleyball2026: a house in the shape of a big letter «М» — pink walls, windows up both legs, a door in the middle
+    const sh = new THREE.Shape([[-2.4, 0], [-1.3, 0], [-1.3, 3.4], [0, 1.6], [1.3, 3.4], [1.3, 0], [2.4, 0], [2.4, 5.4], [1.4, 5.4], [0, 3.4], [-1.4, 5.4], [-2.4, 5.4]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 2.0, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelSegments: 2 }); geo.translate(0, 0, -1.0);
+    const mm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xFF7AB8, roughness: 0.5 })); mm.castShadow = true; g.add(mm);
+    for (const x of [-1.85, 1.85]) for (const y of [1.6, 2.9, 4.2]) win(g, x, y, 1.12, 0.45, 0.5); door(g, 0, 0, 1.11, 0.8, 1.2, 0xFFFFFF);
+    return { g, top: 5.8 }; };
+
+  B.towerInfinity = () => K.tower(0x5A3AB8, 28, '∞', (g, y) => { // for @arminetortynazakaz: «бесконечные этажи» — a tower so tall it goes up into the clouds of bubbles
+    for (let q = 0; q < 4; q++) box(g, 3.4 - q * 0.6, 1.6, 3.4 - q * 0.6, 0x5A3AB8, 0, y + 0.8 + q * 1.6, 0); for (let q = 0; q < 10; q++) sph(g, 0.4 + rnd() * 0.5, 0xFFFFFF, (rnd() - 0.5) * 4, y + 4 + rnd() * 4, (rnd() - 0.5) * 4, { transparent: 0.45, seg: 10 }); });
+
+  B.villaPalm = () => { const m = wrap(B.villaPool2(), 1.15); const g = m.g; // for @_missssmira_: a big house with a pool and a palm
+    cyl(g, 0.12, 0.16, 3.6, 0x8A5A34, -2.6, 1.8, 2.6, { rz: 0.15 }); for (let q = 0; q < 6; q++) box(g, 1.6, 0.05, 0.45, 0x3EA84A, -2.3 + Math.cos(q * 1.05) * 0.7, 3.6, 2.6 + Math.sin(q * 1.05) * 0.7, { ry: -q * 1.05, rz: -0.45 }); return m; };
+
+  B.heartHouse = () => { const g = group(); // for @dilwodjonyldosev: «дом из сердца» — a big red heart standing on a pink base, a door and windows, little hearts floating up
+    cyl(g, 2.4, 2.6, 0.5, 0xFFC0D8, 0, 0.25, 0, { seg: 28 }); heart(g, 0, 3.0, -0.6, 2.6, 0xE0304A, 1.4);
+    door(g, 0, 0.5, 0.86, 0.7, 1.1, 0xFFFFFF); for (const x of [-1.1, 1.1]) win(g, x, 3.3, 0.86, 0.4, 0.4);
+    for (const [x, y, s] of [[2.2, 5.0, 0.4], [-2.0, 5.6, 0.3], [0.6, 6.2, 0.35]]) heart(g, x, y, 0, s, 0xFF6FA8, 0.2, { glow: 0.4 });
+    return { g, top: 6.4 }; };
+
+  B.cactusHouse = () => { const g = group(); // for @sa_miya0910: a cactus house — a tall green cactus with two arms in a terracotta pot, a pink flower on top, a door and windows
+    cyl(g, 2.2, 1.8, 1.4, 0xC8683A, 0, 0.7, 0, { seg: 24 }); tor(g, 2.2, 0.2, 0xB85A2E, 0, 1.4, 0, { rx: PI / 2 });
+    cap(g, 1.3, 3.4, 0x4AA84A, 0, 3.6, 0, { s: [1, 1, 1] }); for (const k of [-1, 1]) { cap(g, 0.5, 1.0, 0x4AA84A, k * 1.7, 3.6, 0, { rz: k * PI / 2 }); cap(g, 0.5, 1.0, 0x4AA84A, k * 2.2, 4.4, 0); }
+    for (let q = 0; q < 16; q++) { const a = q * 0.8, y = 2.2 + (q % 8) * 0.55; box(g, 0.04, 0.25, 0.04, 0xFFF4D0, Math.cos(a) * 1.32, y, Math.sin(a) * 1.32, { rz: Math.cos(a) * 1.2, rx: -Math.sin(a) * 1.2 }); }
+    for (let q = 0; q < 5; q++) sph(g, 0.3, 0xFF6FA8, Math.cos(q * 1.26) * 0.3, 6.3, Math.sin(q * 1.26) * 0.3, { s: [1, 0.5, 1], seg: 10 }); sph(g, 0.2, 0xFFD32A, 0, 6.45, 0, { seg: 10 });
+    door(g, 0, 1.4, 1.28, 0.7, 1.1, 0x8A5A34); win(g, 0, 3.6, 1.3, 0.4, 0.4); return { g, top: 6.8 }; };
+
+  B.thorHouse = () => { const g = group(); // for @harri_and_me: «дом Тора» — a stone hall with a golden roof, a red cape banner, a giant hammer stuck into the ground in front and glowing lightning bolts
+    box(g, 4.2, 3.0, 3.2, 0x8A8E98, 0, 1.5, -0.6); cone(g, 3.2, 1.6, 0xFFC83A, 0, 3.8, -0.6, { seg: 4, ry: PI / 4, metal: 0.5 }); door(g, 0, 0, 1.01, 1.0, 1.6, 0x5A3A28);
+    for (const x of [-1.4, 1.4]) win(g, x, 1.8, 1.01, 0.5, 0.7); box(g, 1.2, 2.0, 0.05, 0xC8202A, 0, 3.0, 1.02); plate(g, 'Тор', 0, 2.7, 1.04, 1.0, 0.5, '#C8202A', '#FFD36E');
+    const h = group(); h.position.set(1.8, 0, 2.2); h.rotation.z = 0.15; g.add(h); box(h, 1.6, 1.0, 1.0, 0xA8AEB8, 0, 0.5, 0, { metal: 0.7, rough: 0.3 }); cyl(h, 0.13, 0.13, 1.8, 0x6A4A2A, 0, 1.9, 0); cyl(h, 0.16, 0.16, 0.3, 0x3A2A1A, 0, 2.9, 0);
+    const bolt = (x, y, z, s) => { const p = [[0, 0], [0.4, -0.8], [0.1, -0.8], [0.5, -1.6], [-0.2, -0.6], [0.1, -0.6], [-0.2, 0]]; const sh = new THREE.Shape(p.map(([a, b]) => new THREE.Vector2(a * s, b * s)));
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xBFE8FF, emissive: 0x8AD8FF, emissiveIntensity: 2.5 })); m.position.set(x, y, z); g.add(m); };
+    bolt(-2.2, 6.0, 0.5, 1.4); bolt(2.4, 6.4, 0.2, 1.1); bolt(0.4, 7.0, -0.4, 1.0); return { g, top: 7.0 }; };
+
+  B.starOrange = () => recolor(B.pinkStar(), { 0xFF8AB8: 0xFF8A3A, 0xFFD6E8: 0xFFE0B8, 0xC84A8A: 0xB8502A }); // for @ksusha11462: «дом в виде морской звезды»
+
+  B.krustyKrab = () => { const g = group(); // for @muha.mmedali9782: the crab burger restaurant from the bottom of the sea — a wooden lobster-trap building with round porthole windows, a big anchor, a crab sign on a pole
+    box(g, 4.8, 2.4, 3.4, 0x9A6A3A, 0, 1.2, 0); for (let q = 0; q < 6; q++) box(g, 0.12, 2.4, 3.45, 0x6A4422, -2.2 + q * 0.88, 1.2, 0);
+    const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 4.9, 24, 1, false, 0, PI), new THREE.MeshStandardMaterial({ color: 0x9A6A3A, roughness: 0.8 })); rf.rotation.z = PI / 2; rf.position.y = 2.4; rf.scale.set(1, 1, 0.95); rf.castShadow = true; g.add(rf);
+    for (let q = 0; q < 5; q++) tor(g, 1.82, 0.06, 0x6A4422, -2.2 + q * 1.1, 2.4, 0, { ry: PI / 2, arc: PI, rz: -PI / 2 + PI / 2 });
+    for (const x of [-1.4, 1.4]) { cyl(g, 0.5, 0.5, 0.15, 0xB8BEC8, x, 1.5, 1.72, { rx: PI / 2, metal: 0.7 }); win(g, x, 1.5, 1.8, 0.55, 0.55); } door(g, 0, 0, 1.72, 0.9, 1.5, 0x4A6AB8);
+    const an = group(); an.position.set(-2.6, 0, 2.0); g.add(an); cyl(an, 0.12, 0.12, 2.4, 0x6A6E78, 0, 1.2, 0, { metal: 0.6 }); tor(an, 0.6, 0.12, 0x6A6E78, 0, 0.6, 0, { arc: PI, rz: PI, metal: 0.6 }); box(an, 1.0, 0.15, 0.15, 0x6A6E78, 0, 2.2, 0);
+    cyl(g, 0.08, 0.08, 4.8, 0x6A4422, 2.7, 2.4, 1.8); plate(g, 'Красти Краб', 2.7, 4.6, 1.85, 2.6, 0.7, '#E0402A', '#FFFFFF');
+    const cr = group(); cr.position.set(2.7, 5.4, 1.8); g.add(cr); sph(cr, 0.5, 0xE0402A, 0, 0, 0, { s: [1.3, 0.6, 0.9] }); for (const k of [-1, 1]) sph(cr, 0.25, 0xE0402A, k * 0.8, 0.25, 0.1, { s: [1, 0.7, 0.6] });
+    return { g, top: 6.0 }; };
+
+  B.undergroundHouse = () => { const g = group(); // for @dzhh.rr: «дом под землёй» — a grassy hill with a round door and round windows dug into it, a chimney poking out of the grass, a mailbox and a path
+    sph(g, 2.8, 0x6AB84A, 0, 0, 0, { half: true, s: [1, 0.85, 1], seg: 32 }); sph(g, 2.85, 0x8A6A44, 0, -0.05, 0, { half: true, s: [1, 0.3, 1], seg: 32 });
+    cyl(g, 0.9, 0.9, 0.3, 0x5A3A18, 0, 1.0, 2.55, { rx: PI / 2 - 0.3 }); cyl(g, 0.75, 0.75, 0.32, 0x3EA84A, 0, 1.0, 2.6, { rx: PI / 2 - 0.3 }); sph(g, 0.08, 0xFFD36E, 0.4, 1.0, 2.78, { seg: 8 });
+    for (const a of [-0.9, 0.9]) { cyl(g, 0.4, 0.4, 0.2, 0x5A3A18, Math.sin(a) * 2.4, 1.1, Math.cos(a) * 2.4, { rx: PI / 2, ry: a }); win(g, Math.sin(a) * 2.5, 1.1, Math.cos(a) * 2.5, 0.45, 0.45, a); }
+    cyl(g, 0.25, 0.3, 1.2, 0x8A8E98, 1.0, 2.6, -0.6); for (let q = 0; q < 3; q++) sph(g, 0.25 + q * 0.1, 0xDDDDDD, 1.0 + q * 0.2, 3.5 + q * 0.5, -0.6, { transparent: 0.5, seg: 10 });
+    for (let q = 0; q < 5; q++) box(g, 0.6, 0.06, 0.5, 0xC8C0B0, 0, 0.03, 2.9 + q * 0.0 + q * 0.1, { ry: q * 0.3 });
+    box(g, 0.35, 0.3, 0.5, 0xE0394F, 2.4, 1.0, 2.2); cyl(g, 0.05, 0.05, 0.9, 0x6A4422, 2.4, 0.45, 2.2); flowers(g, [[-1.4, 2.6], [1.4, 2.7], [-2.2, 1.8]]);
+    return { g, top: 3.8 }; };
+
+  B.jellyPurple = jelly(0xB48AF2, 0x7A4AD8); // for @milswgger
+
+  B.legoBrick = () => { const g = group(); // for @amirlan_toleubekov: «огромный кубик Лего 4×4» — a huge red toy brick with sixteen studs on top, a door and windows in the side
+    box(g, 4.8, 3.0, 4.8, 0xE0302A, 0, 1.5, 0, { rough: 0.3 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) cyl(g, 0.42, 0.42, 0.45, 0xE0302A, -1.8 + i * 1.2, 3.22, -1.8 + j * 1.2, { rough: 0.3 });
+    door(g, 0, 0, 2.41, 0.9, 1.5, 0xFFD32A); for (const x of [-1.5, 1.5]) win(g, x, 1.7, 2.41, 0.6, 0.6); return { g, top: 3.8 }; };
+
+  B.fridgeHouse = () => { const g = group(); // for @qazaqair6840: «дом холодильник» — a tall white fridge house with two doors, silver handles, colourful magnets and a frosty top
+    box(g, 3.2, 6.0, 2.8, 0xF4F6F8, 0, 3.0, 0, { r: 0.3, rough: 0.3 }); box(g, 3.0, 0.06, 0.05, 0xB8BEC8, 0, 4.0, 1.41);
+    for (const y of [2.0, 5.0]) box(g, 0.12, 1.0, 0.18, 0xB8BEC8, 1.2, y, 1.48, { metal: 0.7 }); door(g, -0.4, 0, 1.41, 0.8, 1.4, 0x6FB6FF);
+    for (const [x, y, c] of [[-0.8, 4.8, 0xFF5A6E], [0.2, 5.2, 0xFFD32A], [-0.2, 4.5, 0x7CE38B], [0.6, 2.6, 0xB48AF2]]) cyl(g, 0.2, 0.2, 0.08, c, x, y, 1.43, { rx: PI / 2 });
+    win(g, -0.6, 2.6, 1.42, 0.5, 0.5); for (let q = 0; q < 6; q++) sph(g, 0.25, 0xEAF8FF, -1.2 + q * 0.5, 6.05, 0.2 + (q % 2) * 0.4, { s: [1, 0.4, 1], seg: 10 }); return { g, top: 6.4 }; };
+
+  B.bookHouse = () => { const g = group(); // for @akjigitova_ailun: «дом книги» — a huge open book standing like a roof over a room, a stack of books beside it, letters on the pages
+    box(g, 3.6, 2.4, 3.0, 0xFFF4DA, 0, 1.2, 0); door(g, 0, 0, 1.51, 0.8, 1.3, 0x3A5AC8); for (const x of [-1.1, 1.1]) win(g, x, 1.4, 1.51, 0.45, 0.45);
+    for (const k of [-1, 1]) { const pg = box(g, 2.8, 0.25, 3.6, 0x3A5AC8, k * 1.2, 3.2, 0, { rz: k * 0.55 }); box(g, 2.6, 0.12, 3.4, 0xFFFFFF, k * 1.15, 3.35, 0, { rz: k * 0.55 }); }
+    for (const [y, c, w] of [[0.25, 0xE0394F, 1.6], [0.75, 0x3EA84A, 1.4], [1.2, 0xFFD32A, 1.5]]) box(g, w, 0.45, 1.1, c, 2.8, y, 1.4, { ry: y });
+    plate(g, 'Книги', 0, 2.1, 1.52, 1.6, 0.4, '#3A5AC8', '#FFFFFF'); return { g, top: 4.6 }; };
+
+  B.robloxHouse = () => { const g = group(); // for @aygerim.14_21: «дом в виде Роблокса» — a blocky game house of grey studs and red roof, and the blocky yellow-headed avatar standing in front
+    box(g, 4.0, 2.8, 3.0, 0xB8BEC8, 0, 1.4, -0.8); box(g, 4.2, 0.8, 3.2, 0xC8302A, 0, 3.2, -0.8); box(g, 3.2, 0.8, 2.4, 0xC8302A, 0, 4.0, -0.8);
+    door(g, -0.6, 0, 0.71, 0.9, 1.5, 0x6A4422); win(g, 1.1, 1.6, 0.71, 0.7, 0.7);
+    const f = group(); f.position.set(1.6, 0, 1.8); f.scale.setScalar(1.1); g.add(f);
+    for (const k of [-1, 1]) box(f, 0.45, 1.1, 0.5, 0x3EA84A, k * 0.25, 0.55, 0); box(f, 1.0, 1.1, 0.55, 0x2A6AD8, 0, 1.65, 0); for (const k of [-1, 1]) box(f, 0.45, 1.1, 0.5, 0xFFD32A, k * 0.73, 1.65, 0);
+    box(f, 0.7, 0.7, 0.7, 0xFFD32A, 0, 2.6, 0); eyes(f, 0, 2.7, 0.36, 0.5, 0.15); tor(f, 0.12, 0.03, 0x1A1A22, 0, 2.5, 0.36, { arc: PI, rz: PI });
+    return { g, top: 4.8 }; };
 }
