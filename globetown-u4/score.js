@@ -72,11 +72,11 @@
     houses, old, expand: T(B.expand), chick: T(B.first), custom0: tCustom0, lastCustom, cta, end: T(B.end), STEP,
     vo: [{ file: 'voice/u4-intro.wav', t: 0.35 }, { file: 'voice/u1-cta.wav', t: cta + 0.2 }],
     menu: [],
-    // karaoke: placeholders until the voice is recorded, then synced to it
+    // karaoke: synced to the recorded voice
     subs: (() => { const I = 0.35, C = cta + 0.2; return [
-      [I + 0.0, I + 1.1, 'Серия четыре!'],
-      [I + 1.5, I + 3.1, 'Купол снова растёт!'],
-      [I + 3.5, I + 5.5, 'И первым — дом-филе!'],
+      [I + 0.0, I + 1.26, 'Серия четыре!'],
+      [I + 1.72, I + 3.27, 'Купол снова растёт!'],
+      [I + 3.68, I + 5.6, 'И первым — дом-филе!'],
       [C + 0.0, C + 2.32, 'Пиши в комментах, какой дом построить!'],
       [C + 2.89, C + 4.15, 'И подписывайся!'],
     ]; })(),
