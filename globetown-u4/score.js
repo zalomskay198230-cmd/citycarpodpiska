@@ -9,7 +9,7 @@
   const FPS = 30, W = 720, H = 1280;
   const clock = makeClock({ bpm: 112, offset: 0.3 });
   const { T, BEAT } = clock;
-  const B = { expand: 0.5, first: 1.25, custom: 2.75, cta: 11.75, end: 13.75 }; // in bars (one bar = 4 beats = 2.14 s)
+  const B = { expand: 0.5, first: 1.25, custom: 2.75, cta: 12.75, end: 14.75 }; // in bars (one bar = 4 beats = 2.14 s)
   const DURATION = T(B.end) + 0.6;
   const { chords, chordAt } = makeChords(clock, {
     F: { notes: ['A3', 'C4', 'F4'], bass: 'F2' }, Dm: { notes: ['A3', 'D4', 'F4'], bass: 'D2' },
@@ -47,7 +47,7 @@
     ['ksusha11462', 'starOrange'], ['muha.mmedali9782', 'krustyKrab'], ['dzhh.rr', 'undergroundHouse'], ['milswgger', 'jellyPurple'],
     ['amirlan_toleubekov', 'legoBrick'], ['qazaqair6840', 'fridgeHouse'], ['akjigitova_ailun', 'bookHouse'], [null, 'parkPearl'],
     ['da.riya2406', 'squidHouse2']];
-  // ---------- series 4: the dome grows to a fourth ring. Every new comment under series 3, oldest first (exactly 25) ----------
+  // ---------- series 4: the dome grows to a fourth ring. Every new comment under series 3, oldest first (25, plus @luna.griffindor's clownfish = 26) ----------
   const FIRST = ['inka1s', 'filletHouse'];
   const ORDERS = [
     ['adelia.7771', 'mermaidVilla'], ['4883.nazar', 'catTabby'], ['aiyyna_snow', 'wingedPig'], ['kuzinkristian', 'mansion'],
@@ -55,7 +55,7 @@
     ['zasminasultanova', 'pirateHouse'], ['varvarakurylo', 'bowHouse'], ['adil301017', 'humanHouse'], ['sezim_zhanabai1', 'goldfishHouse'],
     ['myrzaika.askva', 'mashaBear'], ['jmdncjemnc', 'richVilla'], ['abdrxmnvvvaaa_15', 'mountainHouse'], ['orunbaevaaibiike16', 'patrickHouse'],
     ['maks_rodina15', 'stadium'], ['aaa240989', 'pandaHouse'], ['kopshevaiaiana', 'jaxHouse'], ['siyazbekova_anel', 'ladybugHouse'],
-    ['sittu_box', 'zombieHouse'], ['aygerim.14_21', 'burgerHouse'], ['kuznetsova.zlatyla', 'caracalCat'], ['zubalzatn', 'sandyDome'],
+    ['sittu_box', 'zombieHouse'], ['aygerim.14_21', 'burgerHouse'], ['kuznetsova.zlatyla', 'caracalCat'], ['zubalzatn', 'sandyDome'], ['luna.griffindor', 'clownfishHouse'],
   ];
   const STEP = 1.5 * BEAT;
   const tCustom0 = T(B.custom);

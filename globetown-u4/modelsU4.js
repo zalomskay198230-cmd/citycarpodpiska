@@ -95,6 +95,20 @@ export function makeModelsU4(THREE, K, B, live) {
     for (const x of [-0.6, 0.6]) cyl(g, 0.15, 0.2, 1.0, 0xC8A060, x, 0.5, 0); for (let q = 0; q < 4; q++) sph(g, 0.14 + q * 0.04, 0xFFFFFF, 2.8 + Math.sin(q) * 0.2, 3.4 + q * 0.5, 0, { transparent: 0.5, seg: 8 });
     return { g, top: 5.4 }; };
 
+  B.clownfishHouse = () => { const g = group(); // for @luna.griffindor: «рыбу клоуна» — a big orange clownfish house with white black-edged stripes, round fins, a door in its side, sitting in a pink anemone
+    const or = 0xFF7A1A, wh = 0xFFFFFF, bk = 0x1A1A22; const f = group(); f.position.y = 3.0; g.add(f);
+    sph(f, 1.9, or, 0, 0, 0, { s: [1.45, 1, 0.8], seg: 28, rough: 0.45 });
+    for (const [x, w] of [[1.25, 0.5], [-0.15, 0.6], [-1.55, 0.42]]) { const r = 1.9 * Math.sqrt(Math.max(0.05, 1 - (x / (1.9 * 1.45)) ** 2));
+      cyl(f, r * 1.02 + 0.03, r * 1.02 + 0.03, w, wh, x, 0, 0, { rz: PI / 2, s: [1, 1, 0.8], seg: 26 }); for (const d of [-1, 1]) cyl(f, r * 1.02 + 0.05, r * 1.02 + 0.05, 0.08, bk, x + d * w / 2, 0, 0, { rz: PI / 2, s: [1, 1, 0.8], seg: 26 }); }
+    for (const k of [-1, 1]) { sph(f, 0.8, or, -3.1, k * 0.75, 0, { s: [0.7, 1, 0.25] }); tor(f, 0.62, 0.07, bk, -3.15, k * 0.75, 0, { s: [0.7, 1, 1] }); }
+    sph(f, 0.75, or, -0.2, 1.75, 0, { s: [1.5, 0.7, 0.25] }); for (const k of [-1, 1]) sph(f, 0.55, or, 0.6, -0.9, k * 1.45, { s: [1, 0.6, 0.3] });
+    for (const k of [-1, 1]) { sph(f, 0.4, wh, 2.25, 0.45, k * 0.72, { seg: 12 }); sph(f, 0.22, bk, 2.45, 0.45, k * 0.8, { seg: 10 }); }
+    tor(f, 0.28, 0.07, 0xC84A1A, 2.7, -0.4, 0, { arc: PI, ry: PI / 2, rz: PI });
+    door(f, -0.15, -1.35, 1.55, 0.6, 1.0, 0x8A3A12, 0, -0.35); for (const x of [-0.9, 0.75]) win(f, x, 0.35, 1.52, 0.38, 0.38);
+    cyl(g, 1.9, 2.1, 0.5, 0xE86AA8, 0, 0.25, 0, { seg: 24 }); for (let q = 0; q < 26; q++) { const a = q * 2.4, r = 0.6 + (q % 5) * 0.35; cap(g, 0.13, 0.7 + (q % 3) * 0.3, q % 2 ? 0xFF8AC8 : 0xFFB0D8, Math.cos(a) * r, 1.0, Math.sin(a) * r, { rz: Math.cos(a) * 0.4, rx: -Math.sin(a) * 0.4 }); }
+    for (let q = 0; q < 4; q++) sph(g, 0.14 + q * 0.04, 0xFFFFFF, 3.2 + Math.sin(q) * 0.2, 3.9 + q * 0.5, 0, { transparent: 0.5, seg: 8 });
+    return { g, top: 5.4 }; };
+
   B.mashaBear = () => { const g = group(); // for @myrzaika.askva: the house from the girl-and-bear cartoon — a log cabin with a green roof, a porch, a little girl in a pink headscarf and a big brown bear waving
     for (let q = 0; q < 8; q++) cyl(g, 0.22, 0.22, 4.2, q % 2 ? 0xA06A3A : 0x8A5A2E, 0, 0.22 + q * 0.38, -0.7, { rz: PI / 2 }); for (const k of [-1, 1]) box(g, 0.1, 3.0, 2.8, 0x8A5A2E, k * 2.0, 1.5, -0.7);
     const rf = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 4.8, 3, 1), new THREE.MeshStandardMaterial({ color: 0x3E8A4A, roughness: 0.7 })); rf.rotation.set(PI / 2, 0, PI / 2); rf.scale.set(0.6, 1, 1); rf.position.set(0, 3.6, -0.7); rf.castShadow = true; g.add(rf);
