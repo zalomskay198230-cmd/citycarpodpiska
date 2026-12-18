@@ -131,7 +131,7 @@ const caust = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#D6BE86'; c.fill
   for (let q = 0; q < 140; q++) { const x = rnd() * w, y = rnd() * h, r = 12 + rnd() * 26; c.beginPath(); for (let a = 0; a < 6.3; a += 0.5) { const rr = r * (0.7 + rnd() * 0.5); c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.stroke(); } });
 caust.wrapS = caust.wrapT = THREE.RepeatWrapping; caust.repeat.set(26, 26);
 { const g = new THREE.PlaneGeometry(1400, 1400, 160, 160); g.rotateX(-PI / 2); const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); const amp = Math.min(1, Math.max(0, (d - 100) / 40));   // the dunes start outside the (grown) dome p.setY(i, -0.6 + amp * (Math.sin(x * 0.05) * 2.2 + Math.cos(z * 0.06 + x * 0.02) * 1.8 + Math.sin((x + z) * 0.013) * 4)); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); const amp = Math.min(1, Math.max(0, (d - 100) / 40)); /* the dunes start outside the (grown) dome */ p.setY(i, -0.6 + amp * (Math.sin(x * 0.05) * 2.2 + Math.cos(z * 0.06 + x * 0.02) * 1.8 + Math.sin((x + z) * 0.013) * 4)); }
   g.computeVertexNormals(); const m = add(g, new THREE.MeshStandardMaterial({ map: caust, roughness: 1 }), 0, 0, 0); m.castShadow = false; }
 
 // ---------- domes: a stone floor, streets, the houses, a glass dome with a golden ring ----------
